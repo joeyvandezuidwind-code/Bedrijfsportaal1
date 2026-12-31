@@ -8,198 +8,1881 @@
 <title>Bedrijfsportaal</title>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#17212b;background:#f3f5f7}
-*{box-sizing:border-box}body{margin:0}header{background:#243747;color:white;padding:18px 16px 14px;position:sticky;top:0;z-index:3}
-header h1{font-size:20px;margin:0}header small{opacity:.8}.wrap{max-width:900px;margin:auto;padding:14px}
+*{box-sizing:border-box}body{margin:0}
+header{background:#243747;color:white;padding:18px 16px 14px;position:sticky;top:0;z-index:3}
+header h1{font-size:20px;margin:0}header small{opacity:.8}
+.wrap{max-width:900px;margin:auto;padding:14px}
 .panel{background:white;border:1px solid #e0e5e9;border-radius:14px;padding:15px;margin:12px 0;box-shadow:0 2px 8px #13202b0a}
 h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:12px 0 6px}
 label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
 input,select,textarea,button{font:inherit;width:100%;border-radius:9px;padding:11px;border:1px solid #cbd4dc;background:white;color:#17212b}
-textarea{min-height:84px;resize:vertical}button{background:#243747;color:white;border:0;font-weight:650;margin-top:10px;cursor:pointer}
-button.secondary{background:#e8edf1;color:#243747}button.danger{background:#a83232}
+textarea{min-height:84px;resize:vertical}
+button{background:#243747;color:white;border:0;font-weight:650;margin-top:10px;cursor:pointer}
+button.secondary{background:#e8edf1;color:#243747}
+button.danger{background:#a83232;color:white}
+button.small{width:auto;padding:6px 10px;font-size:12px;margin:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
-.tile{padding:14px;background:#edf2f5;border-radius:12px;border:1px solid #dfe6eb;text-align:left;color:#17212b}
-.tile b{display:block;margin-bottom:4px}.muted{color:#66737e;font-size:13px}.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
-.hidden{display:none!important}.pill{display:inline-block;background:#e6f4eb;color:#17633a;border-radius:20px;padding:4px 9px;font-size:12px}
+.tile{padding:14px;background:#edf2f5;border-radius:12px;border:1px solid #dfe6eb;text-align:left;color:#17212b;margin:0}
+.tile b{display:block;margin-bottom:4px}
+.muted{color:#66737e;font-size:13px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.hidden{display:none!important}
+.pill{display:inline-block;background:#e6f4eb;color:#17633a;border-radius:20px;padding:4px 9px;font-size:12px}
+.pill.warn{background:#fff5d9;color:#654b00}
 .notice{padding:10px;border-radius:9px;background:#fff5d9;color:#654b00;font-size:13px}
-.item{border-top:1px solid #e7ebee;padding:10px 0}.item:first-child{border-top:0}
-nav{display:flex;gap:7px;overflow:auto;padding:8px 0}nav button{white-space:nowrap;width:auto;margin:0;padding:8px 12px}
+.item{border-top:1px solid #e7ebee;padding:12px 0}.item:first-child{border-top:0}
+.card-btn{display:block;width:100%;text-align:left;background:#f8fafb;border:1px solid #dfe6eb;color:#17212b;padding:12px;border-radius:10px;margin:8px 0}
+.card-btn:hover{background:#edf2f5}
+nav{display:flex;gap:7px;overflow:auto;padding:8px 0}
+nav button{white-space:nowrap;width:auto;margin:0;padding:8px 12px}
+nav button.active{background:#243747;color:white}
 footer{padding:20px;text-align:center;color:#687681;font-size:12px}
 #login{max-width:430px;margin:8vh auto;padding:18px}
 small{font-size:12px}
+.photos{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.photos img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid #dfe6eb}
 </style>
 </head>
 <body>
-<header><div class="row"><div><h1>Bedrijfsportaal</h1><small>Bouw & interieurbouw</small></div><div id="status" class="pill">Offline klaar</div></div></header>
+<header>
+  <div class="row">
+    <div><h1>Bedrijfsportaal</h1><small>Bouw & interieurbouw</small></div>
+    <div id="status" class="pill">Offline klaar</div>
+  </div>
+</header>
+
 <div id="login" class="panel">
-<h2>Inloggen</h2>
-<p class="muted">Lokale demonstratieomgeving. De accounts hieronder zijn uitsluitend testaccounts.</p>
-<label>Gebruikersnaam</label><input id="username" autocomplete="username" value="beheerder">
-<label>Wachtwoord</label><input id="password" type="password" autocomplete="current-password" value="demo123">
-<button onclick="login()">Inloggen</button>
-<div class="notice" style="margin-top:12px">Test: beheerder / demo123 of werknemer1 / demo123</div>
+  <h2>Inloggen</h2>
+  <p class="muted">Lokale demonstratieomgeving. De accounts hieronder zijn uitsluitend testaccounts.</p>
+  <form onsubmit="login(event)">
+    <label>Gebruikersnaam</label>
+    <input id="username" autocomplete="username" value="beheerder" required>
+    <label>Wachtwoord</label>
+    <input id="password" type="password" autocomplete="current-password" value="demo123" required>
+    <button type="submit">Inloggen</button>
+  </form>
+  <div class="notice" style="margin-top:12px">Test: beheerder / demo123 of werknemer1 / demo123</div>
 </div>
+
 <main id="app" class="wrap hidden">
-<div class="panel row"><div><b id="welcome"></b><div class="muted" id="role"></div></div><button class="secondary" style="width:auto;margin:0" onclick="logout()">Uitloggen</button></div>
-<nav id="nav"></nav>
-<section id="view"></section>
-<footer>Starterversie · gegevens worden lokaal op dit apparaat opgeslagen</footer>
+  <div class="panel row">
+    <div><b id="welcome"></b><div class="muted" id="role"></div></div>
+    <button class="secondary small" onclick="logout()">Uitloggen</button>
+  </div>
+  <nav id="nav"></nav>
+  <section id="view"></section>
+  <footer>Starterversie · gegevens worden lokaal op dit apparaat opgeslagen</footer>
 </main>
+
 <script>
 const DB='bedrijfsportaal_v1', STORE='records';
 let db, current=null, active='home';
+
 const demoUsers=[
- {username:'beheerder',password:'demo123',name:'Demo Beheerder',role:'admin'},
- {username:'beheerder2',password:'demo123',name:'Tweede Beheerder',role:'admin'},
- {username:'werknemer1',password:'demo123',name:'Demo Werknemer',role:'employee'},
- {username:'werknemer2',password:'demo123',name:'Tweede Werknemer',role:'employee'}
+  {username:'beheerder',password:'demo123',name:'Demo Beheerder',role:'admin'},
+  {username:'beheerder2',password:'demo123',name:'Tweede Beheerder',role:'admin'},
+  {username:'werknemer1',password:'demo123',name:'Demo Werknemer',role:'employee'},
+  {username:'werknemer2',password:'demo123',name:'Tweede Werknemer',role:'employee'}
 ];
-function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{let d=r.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
-function all(){return new Promise((res,rej)=>{let t=db.transaction(STORE,'readonly').objectStore(STORE).getAll();t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error)})}
-function put(v){return new Promise((res,rej)=>{let t=db.transaction(STORE,'readwrite').objectStore(STORE).put(v);t.onsuccess=()=>res();t.onerror=()=>rej(t.error)})}
-function del(id){return new Promise((res,rej)=>{let t=db.transaction(STORE,'readwrite').objectStore(STORE).delete(id);t.onsuccess=()=>res();t.onerror=()=>rej(t.error)})}
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const r=indexedDB.open(DB,1);
+    r.onupgradeneeded=()=>{
+      const d=r.result;
+      if(!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE,{keyPath:'id'});
+    };
+    r.onsuccess=()=>resolve(r.result);
+    r.onerror=()=>reject(r.error);
+  });
+}
+
+function all(){return new Promise((res,rej)=>{const t=db.transaction(STORE,'readonly').objectStore(STORE).getAll();t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error)})}
+function put(v){return new Promise((res,rej)=>{const t=db.transaction(STORE,'readwrite').objectStore(STORE).put(v);t.onsuccess=()=>res();t.onerror=()=>rej(t.error)})}
+function del(id){return new Promise((res,rej)=>{const t=db.transaction(STORE,'readwrite').objectStore(STORE).delete(id);t.onsuccess=()=>res();t.onerror=()=>rej(t.error)})}
+
 const id=()=>crypto.randomUUID();
 const today=()=>new Date().toISOString().slice(0,10);
+const isAdmin=()=>current && current.role==='admin';
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function login(){let u=document.querySelector('#username').value,p=document.querySelector('#password').value;let found=demoUsers.find(x=>x.username===u&&x.password===p);if(!found){alert('Onjuiste inloggegevens');return}current=found;document.querySelector('#login').classList.add('hidden');document.querySelector('#app').classList.remove('hidden');document.querySelector('#welcome').textContent='Welkom, '+current.name;document.querySelector('#role').textContent=current.role==='admin'?'Beheerder':'Werknemer';renderNav();show('home')}
-function logout(){current=null;document.querySelector('#app').classList.add('hidden');document.querySelector('#login').classList.remove('hidden')}
-function renderNav(){let items=[['home','Overzicht'],['customers','Klanten'],['projects','Projecten'],['daily','Dagrapport'],['materials','Materiaal'],['tools','Gereedschap']];if(current.role==='admin')items.push(['planning','Planning'],['users','Gebruikers']);document.querySelector('#nav').innerHTML=items.map(([k,v])=>`<button class="secondary" onclick="show('${k}')">${v}</button>`).join('')}
-function show(k){active=k;let v=document.querySelector('#view');if(k==='home')v.innerHTML=home();if(k==='customers')v.innerHTML=customers();if(k==='projects')v.innerHTML=projects();if(k==='daily')v.innerHTML=daily();if(k==='materials')v.innerHTML=materials();if(k==='tools')v.innerHTML=tools();if(k==='planning')v.innerHTML=planning();if(k==='users')v.innerHTML=users();loadLists()}
-function home(){return `<div class="panel"><h2>Werkoverzicht</h2><div class="grid"><button class="tile" onclick="show('projects')"><b>Projecten</b><span class="muted">Projectinformatie bekijken</span></button><button class="tile" onclick="show('daily')"><b>Dagrapport</b><span class="muted">Bijzonderheden en foto's</span></button><button class="tile" onclick="show('materials')"><b>Materiaal</b><span class="muted">Inkoop en verbruik</span></button><button class="tile" onclick="show('tools')"><b>Gereedschap</b><span class="muted">Meegenomen registreren</span></button></div></div><div class="panel"><h2>Offline gebruik</h2><p class="muted">Ingevoerde gegevens worden lokaal bewaard. Synchronisatie tussen apparaten is in deze starter nog niet aangesloten.</p></div>`}
-function customers(){if(current.role!=='admin')return '<div class="panel">Klanten kunnen alleen door beheerders worden beheerd.</div>';return `<div class="panel"><h2>Klant toevoegen</h2><form onsubmit="saveCustomer(event)"><label>Naam / bedrijfsnaam</label><input name="name" required><label>Contactpersoon</label><input name="contact"><label>Telefoon</label><input name="phone" type="tel"><label>E-mail</label><input name="email" type="email"><label>Bezoekadres</label><input name="address"><label>Opmerkingen</label><textarea name="notes"></textarea><button>Opslaan</button></form></div><div class="panel"><h2>Klantenbestand</h2><div id="customerList"></div></div>`}
-function projects(){let admin=current.role==='admin';return `${admin?`<div class="panel"><h2>Project aanmaken</h2><form onsubmit="saveProject(event)"><label>Projectnummer</label><input name="number" required><label>Projectnaam</label><input name="name" required><label>Klant</label><select name="customer" id="projectCustomer"></select><label>Projectadres</label><input name="address"><label>Telefoon contactpersoon</label><input name="phone"><label>Werkzaamheden / opdracht</label><textarea name="work"></textarea><button>Project opslaan</button></form></div>`:''}<div class="panel"><h2>Projecten</h2><div id="projectList"></div></div>`}
-function daily(){return `<div class="panel"><h2>Dagrapport / bijzonderheden</h2><form onsubmit="saveDaily(event)"><label>Datum</label><input type="date" name="date" value="${today()}" required><label>Project</label><select name="project" id="dailyProject"></select><label>Wat is uitgevoerd?</label><textarea name="done"></textarea><label>Bijzonderheden / problemen</label><textarea name="notes"></textarea><label>Bericht voor collega's volgende werkdag</label><textarea name="handover"></textarea><label>Foto's toevoegen</label><input type="file" name="photos" accept="image/*" capture="environment" multiple><small class="muted">Foto's worden in deze lokale demo op het apparaat bewaard.</small><button>Dagrapport opslaan</button></form></div><div class="panel"><h2>Eerdere dagrapporten</h2><div id="dailyList"></div></div>`}
-function materials(){return `<div class="panel"><h2>Materiaalregistratie</h2><form onsubmit="saveMaterial(event)"><label>Datum</label><input type="date" name="date" value="${today()}" required><label>Project</label><select name="project" id="materialProject"></select><label>Materiaal</label><input name="material" required><label>Aantal / hoeveelheid</label><input name="quantity"><label>Leverancier / winkel</label><input name="supplier"><label>Waarvoor gebruikt?</label><textarea name="purpose"></textarea><button>Materiaal registreren</button></form></div><div class="panel"><h2>Materiaalregistraties</h2><div id="materialList"></div></div>`}
-function tools(){return `<div class="panel"><h2>Gereedschap meenemen</h2><form onsubmit="saveTool(event)"><label>Datum</label><input type="date" name="date" value="${today()}" required><label>Project</label><select name="project" id="toolProject"></select><label>Gereedschap</label><input name="tool" placeholder="Bijv. accuboormachine" required><label>Aantal / omschrijving</label><input name="quantity"><label>Opmerking</label><textarea name="notes"></textarea><button>Gereedschap registreren</button></form></div><div class="panel"><h2>Geregistreerd gereedschap</h2><div id="toolList"></div></div>`}
-function planning(){if(current.role!=='admin')return '';return `<div class="panel"><h2>Werkzaamheden plannen</h2><form onsubmit="savePlan(event)"><label>Datum</label><input type="date" name="date" value="${today()}" required><label>Project</label><select name="project" id="planProject"></select><label>Werknemers / team</label><input name="team" placeholder="Bijv. werknemer1, werknemer2"><label>Werkzaamheden</label><textarea name="work" required></textarea><label>Aandachtspunten</label><textarea name="notes"></textarea><button>Planning opslaan</button></form></div><div class="panel"><h2>Planning</h2><div id="planList"></div></div>`}
-function users(){return `<div class="panel"><h2>Gebruikersbeheer</h2><p class="notice">In deze demo zijn testaccounts vooraf ingesteld. Echte accountaanmaak en wachtwoordbeheer worden pas met de beveiligde serverbackend geactiveerd.</p><div>${demoUsers.map(u=>`<div class="item"><b>${esc(u.name)}</b> · ${esc(u.username)} <span class="pill">${u.role==='admin'?'Beheerder':'Werknemer'}</span></div>`).join('')}</div></div>`}
-async function openCustomer(customerId){
- const records=await all();
- const c=records.find(x=>x.id===customerId&&x.type==='customer');
- if(!c){alert('Klant niet gevonden');return}
- const linked=records.filter(x=>x.type==='project'&&x.customer===c.name);
- const box=document.getElementById('customerList');
 
- box.innerHTML=`
- <button class="secondary" onclick="show('customers')">← Terug naar klanten</button>
- <div class="panel">
-  <h2>Klantdossier</h2>
-  <form onsubmit="saveCustomerEdit(event)">
-   <input type="hidden" name="id" value="${esc(c.id)}">
-   <label>Naam / bedrijfsnaam</label><input name="name" value="${esc(c.name)}" required>
-   <label>Contactpersoon</label><input name="contact" value="${esc(c.contact)}">
-   <label>Telefoon</label><input name="phone" type="tel" value="${esc(c.phone)}">
-   <label>E-mail</label><input name="email" type="email" value="${esc(c.email)}">
-   <label>Bezoekadres</label><input name="address" value="${esc(c.address)}">
-   <label>Opmerkingen</label><textarea name="notes">${esc(c.notes)}</textarea>
-   <button>Wijzigingen opslaan</button>
-  </form>
-  <button class="danger" onclick="deleteCustomer('${c.id}')">Klant verwijderen</button>
- </div>
- <div class="panel">
-  <h2>Gekoppelde projecten</h2>
-  ${linked.map(p=>`
- <div class="item">
-  <h3>${esc(p.number)} – ${esc(p.name)}</h3>
-  <div>${esc(p.address)}</div>
-  <p>${esc(p.work)}</p>
-  ${dailyReports(p.id)}
-  <button class="secondary" onclick="loadDailyReports('${p.id}')">Dagrapporten bekijken/verversen</button>
- </div>
-`).join('')||'<p class="muted">Nog geen gekoppelde projecten.</p>'}
- </div>`;
+function login(e){
+  if(e) e.preventDefault();
+  const u=document.querySelector('#username').value.trim();
+  const p=document.querySelector('#password').value;
+  const found=demoUsers.find(x=>x.username===u && x.password===p);
+  if(!found){alert('Onjuiste inloggegevens');return;}
+  current=found;
+  document.querySelector('#login').classList.add('hidden');
+  document.querySelector('#app').classList.remove('hidden');
+  document.querySelector('#welcome').textContent='Welkom, '+current.name;
+  document.querySelector('#role').textContent=isAdmin()?'Beheerder (volledige rechten)':'Werknemer (registratie & inzage)';
+  show('home');
 }
 
-async function saveCustomerEdit(e){
- e.preventDefault();
- const f=new FormData(e.target);
- const records=await all();
- const old=records.find(x=>x.id===f.get('id')&&x.type==='customer');
- if(!old){alert('Klant niet gevonden');return}
-
- const newName=f.get('name');
- await put({...old,name:newName,contact:f.get('contact'),phone:f.get('phone'),email:f.get('email'),address:f.get('address'),notes:f.get('notes')});
-
- for(const p of records.filter(x=>x.type==='project'&&x.customer===old.name)){
-  await put({...p,customer:newName});
- }
-
- show('customers');
+function logout(){
+  current=null;
+  document.querySelector('#app').classList.add('hidden');
+  document.querySelector('#login').classList.remove('hidden');
 }
 
-async function deleteCustomer(customerId){
- if(!confirm('Weet je zeker dat je deze klant wilt verwijderen?'))return;
- await del(customerId);
- show('customers');
-}
-async function saveCustomer(e){e.preventDefault();let f=new FormData(e.target);await put({id:id(),type:'customer',name:f.get('name'),contact:f.get('contact'),phone:f.get('phone'),email:f.get('email'),address:f.get('address'),notes:f.get('notes'),by:current.name,at:new Date().toISOString()});show('customers')}
-async function saveProject(e){e.preventDefault();let f=new FormData(e.target);await put({id:id(),type:'project',number:f.get('number'),name:f.get('name'),customer:f.get('customer'),address:f.get('address'),phone:f.get('phone'),work:f.get('work'),by:current.name,at:new Date().toISOString()});show('projects')}
-function dailyReports(projectId){
- return `
- <div class="panel">
-  <h2>Dagrapport toevoegen</h2>
-  <form onsubmit="saveDailyReport(event,'${projectId}')">
-   <label>Datum</label>
-   <input type="date" name="date" value="${new Date().toISOString().slice(0,10)}" required>
-   <label>Werknemer</label>
-   <input name="employee" placeholder="Naam werknemer" required>
-   <label>Uitgevoerde werkzaamheden</label>
-   <textarea name="work" placeholder="Wat is er vandaag gedaan?" required></textarea>
-   <label>Gebruikte materialen</label>
-   <textarea name="materials" placeholder="Welke materialen zijn gebruikt?"></textarea>
-   <label>Opmerkingen</label>
-   <textarea name="notes" placeholder="Bijzonderheden of aandachtspunten"></textarea>
-   <button>Dagrapport opslaan</button>
-  </form>
- </div>
- <div id="reports-${projectId}"></div>`;
+function renderNav(){
+  const items=[
+    ['home','Overzicht'],
+    ['planning','Planning'],
+    ['projects','Projecten'],
+    ['daily','Dagrapport'],
+    ['materials','Materiaal'],
+    ['tools','Gereedschap'],
+    ['customers','Klanten']
+  ];
+  if(isAdmin()) items.push(['users','Beheer & Back-up']);
+  document.querySelector('#nav').innerHTML=items.map(([k,v])=>`<button class="secondary ${active===k?'active':''}" onclick="show('${k}')">${v}</button>`).join('');
 }
 
-async function saveDailyReport(e,projectId){
- e.preventDefault();
- const f=new FormData(e.target);
- await put({
-  id:crypto.randomUUID(),
-  type:'dailyReport',
-  projectId,
-  date:f.get('date'),
-  employee:f.get('employee'),
-  work:f.get('work'),
-  materials:f.get('materials'),
-  notes:f.get('notes'),
-  at:Date.now()
- });
- alert('Dagrapport opgeslagen');
- e.target.reset();
- await loadDailyReports(projectId);
+async function show(k){
+  active=k;
+  renderNav();
+  const v=document.querySelector('#view');
+  if(k==='home') v.innerHTML=home();
+  if(k==='customers') v.innerHTML=customers();
+  if(k==='projects') v.innerHTML=projects();
+  if(k==='daily') v.innerHTML=daily();
+  if(k==='materials') v.innerHTML=materials();
+  if(k==='tools') v.innerHTML=tools();
+  if(k==='planning') v.innerHTML=planning();
+  if(k==='users') v.innerHTML=users();
+  await loadLists();
 }
 
-async function loadDailyReports(projectId){
- const records=await all();
- const reports=records
-  .filter(x=>x.type==='dailyReport'&&x.projectId===projectId)
-  .sort((a,b)=>b.date.localeCompare(a.date));
- const box=document.getElementById('reports-'+projectId);
- if(!box)return;
- box.innerHTML=reports.map(r=>`
-  <div class="item">
-   <b>${esc(r.date)} – ${esc(r.employee)}</b>
-   <p>${esc(r.work)}</p>
-   <small>Materialen: ${esc(r.materials)}</small>
-   <p>${esc(r.notes)}</p>
+function home(){
+  return `
+  <div class="panel">
+    <h2>Snelkoppelingen</h2>
+    <div class="grid">
+      <button class="tile" onclick="show('planning')"><b>Planning</b><span class="muted">Werkrooster bekijken</span></button>
+      <button class="tile" onclick="show('projects')"><b>Projecten</b><span class="muted">Dossiers & adressen</span></button>
+      <button class="tile" onclick="show('daily')"><b>Dagrapport</b><span class="muted">Werk & foto's melden</span></button>
+      <button class="tile" onclick="show('materials')"><b>Materiaal</b><span class="muted">Inkoop en verbruik</span></button>
+      <button class="tile" onclick="show('tools')"><b>Gereedschap</b><span class="muted">Meegenomen registreren</span></button>
+      <button class="tile" onclick="show('customers')"><b>Klanten</b><span class="muted">Contactgegevens</span></button>
+    </div>
   </div>
- `).join('')||'<p class="muted">Nog geen dagrapporten.</p>';
+  <div class="panel">
+    <h2>Planning vandaag (${today()})</h2>
+    <div id="homePlanList"><p class="muted">Laden...</p></div>
+  </div>
+  <div class="panel">
+    <h2>Laatste overdracht voor collega's</h2>
+    <div id="homeHandoverList"><p class="muted">Laden...</p></div>
+  </div>`;
 }
-async function fileData(file){return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res({name:file.name,data:r.result});r.onerror=rej;r.readAsDataURL(file)})}
-async function saveDaily(e){e.preventDefault();let f=new FormData(e.target),files=[...e.target.photos.files];let photos=[];for(let x of files)photos.push(await fileData(x));await put({id:id(),type:'daily',date:f.get('date'),project:f.get('project'),done:f.get('done'),notes:f.get('notes'),handover:f.get('handover'),photos,by:current.name,at:new Date().toISOString()});show('daily')}
-async function saveMaterial(e){e.preventDefault();let f=new FormData(e.target);await put({id:id(),type:'material',date:f.get('date'),project:f.get('project'),material:f.get('material'),quantity:f.get('quantity'),supplier:f.get('supplier'),purpose:f.get('purpose'),by:current.name,at:new Date().toISOString()});show('materials')}
-async function saveTool(e){e.preventDefault();let f=new FormData(e.target);await put({id:id(),type:'tool',date:f.get('date'),project:f.get('project'),tool:f.get('tool'),quantity:f.get('quantity'),notes:f.get('notes'),by:current.name,at:new Date().toISOString()});show('tools')}
-async function savePlan(e){e.preventDefault();let f=new FormData(e.target);await put({id:id(),type:'plan',date:f.get('date'),project:f.get('project'),team:f.get('team'),work:f.get('work'),notes:f.get('notes'),by:current.name,at:new Date().toISOString()});show('planning')}
-async function loadLists(){let a=await all(),cs=a.filter(x=>x.type==='customer'),ps=a.filter(x=>x.type==='project');let opts=ps.map(p=>`<option value="${esc(p.number)}">${esc(p.number)} – ${esc(p.name)}</option>`).join('');['dailyProject','materialProject','toolProject','planProject'].forEach(x=>{let el=document.getElementById(x);if(el)el.innerHTML='<option value="">Selecteer project</option>'+opts});let pc=document.getElementById('projectCustomer');if(pc)pc.innerHTML='<option value="">Geen klant geselecteerd</option>'+cs.map(c=>`<option>${esc(c.name)}</option>`).join('');
-let cl=document.getElementById('customerList');if(cl)cl.innerHTML=cs.map(c=>`<button class="secondary" style="text-align:left;margin:6px 0" onclick="openCustomer('${c.id}')"><b>${esc(c.name)}</b><div>${esc(c.address)} · ${esc(c.phone)}</div><small>${esc(c.contact)} · ${esc(c.email)}</small><div><small>Tik om klantdossier te openen →</small></div></button>`).join('')||'<p class="muted">Nog geen klanten.</p>';
-let pl=document.getElementById('projectList');if(pl)pl.innerHTML=ps.map(p=>`<div class="item"><b>${esc(p.number)} – ${esc(p.name)}</b><div>${esc(p.customer)} · ${esc(p.address)}</div><p>${esc(p.work)}</p></div>`).join('')||'<p class="muted">Nog geen projecten.</p>';
-[['dailyList','daily'],['materialList','material'],['toolList','tool'],['planList','plan']].forEach(([el,type])=>{let node=document.getElementById(el);if(!node)return;let arr=a.filter(x=>x.type===type).sort((x,y)=>y.at.localeCompare(x.at));node.innerHTML=arr.map(x=>{let body=type==='daily'?`<p>${esc(x.done)}</p><p>${esc(x.notes)}</p><p><b>Voor collega's:</b> ${esc(x.handover)}</p>${(x.photos||[]).map(ph=>`<img src="${ph.data}" alt="${esc(ph.name)}" style="max-width:110px;max-height:100px;border-radius:8px;margin:3px">`).join('')}`:type==='material'?`<p>${esc(x.material)} · ${esc(x.quantity)} · ${esc(x.supplier)}</p><p>${esc(x.purpose)}</p>`:type==='tool'?`<p>${esc(x.tool)} · ${esc(x.quantity)}</p><p>${esc(x.notes)}</p>`:`<p>${esc(x.work)}</p><p>${esc(x.team)} · ${esc(x.notes)}</p>`;return `<div class="item"><div class="row"><b>${esc(x.date)} · ${esc(x.project)}</b><small>${esc(x.by)}</small></div>${body}</div>`}).join('')||'<p class="muted">Nog geen registraties.</p>'})}
-window.addEventListener('online',()=>document.querySelector('#status').textContent='Online');window.addEventListener('offline',()=>document.querySelector('#status').textContent='Offline');
+
+function customers(){
+  return `
+  ${isAdmin()?`
+  <div class="panel">
+    <h2>Klant toevoegen</h2>
+    <form onsubmit="saveCustomer(event)">
+      <label>Naam / bedrijfsnaam</label><input name="name" required>
+      <label>Contactpersoon</label><input name="contact">
+      <label>Telefoon</label><input name="phone" type="tel">
+      <label>E-mail</label><input name="email" type="email">
+      <label>Bezoekadres</label><input name="address">
+      <label>Opmerkingen</label><textarea name="notes"></textarea>
+      <button>Klant opslaan</button>
+    </form>
+  </div>`:''}
+  <div class="panel">
+    <h2>Klantenbestand</h2>
+    <input id="customerSearch" placeholder="Zoek op naam, plaats of contactpersoon..." oninput="loadLists()" style="margin-bottom:8px">
+    <div id="customerList"></div>
+  </div>`;
+}
+
+function projects(){
+  return `
+  ${isAdmin()?`
+  <div class="panel">
+    <h2>Project aanmaken</h2>
+    <form onsubmit="saveProject(event)">
+      <label>Projectnummer</label><input name="number" placeholder="Bijv. 2026-014" required>
+      <label>Projectnaam</label><input name="name" required>
+      <label>Klant</label><select name="customer" id="projectCustomer"></select>
+      <label>Projectadres</label><input name="address">
+      <label>Telefoon contactpersoon op locatie</label><input name="phone" type="tel">
+      <label>Werkzaamheden / opdrachtomschrijving</label><textarea name="work"></textarea>
+      <button>Project opslaan</button>
+    </form>
+  </div>`:''}
+  <div class="panel">
+    <h2>Projecten</h2>
+    <input id="projectSearch" placeholder="Zoek op projectnummer, naam of klant..." oninput="loadLists()" style="margin-bottom:8px">
+Wees voorzichtig met code.
+`;
+}
+function daily(){
+return `
+
+Dagrapport / bijzonderheden
+Datum
+Project
+Wat is er uitgevoerd?
+Bijzonderheden / problemen
+Bericht voor collega's volgende werkdag
+Foto's toevoegen
+Foto's worden automatisch verkleind en lokaal op het apparaat bewaard.
+Dagrapport opslaan
+
+
+
+Eerdere dagrapporten
+
+`;
+}
+function materials(){
+return `
+
+Materiaalregistratie
+Datum
+Project
+Materiaal
+Aantal / hoeveelheid
+Leverancier / winkel
+Waarvoor gebruikt?
+Materiaal registreren
+
+
+
+Materiaalregistraties
+
+`;
+}
+function tools(){
+return `
+
+Gereedschap meenemen / registreren
+Datum
+Project
+Gereedschap
+Aantal / omschrijving
+Status / opmerking
+Gereedschap registreren
+
+
+
+Geregistreerd gereedschap
+
+`;
+}
+function planning(){
+return  ${isAdmin()?
+
+Werkzaamheden plannen
+Datum
+Project
+Werknemers / team
+Geplande werkzaamheden
+Aandachtspunten / meenemen
+Planning opslaan
+
+:''} <div class="panel"> <h2>Planningoverzicht</h2> <div id="planList"></div> </div>;
+}
+function users(){
+if(!isAdmin()) return 'Alleen toegankelijk voor beheerders.';
+return `
+
+Gebruikersbeheer
+In deze lokale versie zijn de accounts vast ingesteld. Bij koppeling met een centrale server kunnen hier wachtwoorden en rechten worden beheerd.
+${demoUsers.map(u=><div class="item row"><div><b>${esc(u.name)}</b> <span class="muted">(${esc(u.username)})</span></div><span class="pill ${u.role==='admin'?'':'warn'}">${u.role==='admin'?'Beheerder':'Werknemer'}</span></div>).join('')}
+
+
+Gegevens back-up & overzetten
+Omdat gegevens lokaal op dit apparaat staan, kun je hier een volledige back-up (inclusief foto's) downloaden of terugzetten op een ander apparaat.
+Back-up downloaden (.json)
+Back-up terugzetten
+`;
+}
+/* --- DOSSIERS (KLANT & PROJECT) --- */
+async function openCustomer(customerId){
+const records=await all();
+const c=records.find(x=>x.id===customerId && x.type==='customer');
+if(!c){alert('Klant niet gevonden');return;}
+const linked=records.filter(x=>x.type==='project' && x.customer===c.name);
+const view=document.getElementById('view');
+view.innerHTML= <button class="secondary" onclick="show('customers')">← Terug naar klanten</button> <div class="panel"> <h2>Klantdossier: ${esc(c.name)}</h2> ${isAdmin()?
+
+Naam / bedrijfsnaam
+Contactpersoon
+Telefoon
+E-mail
+Bezoekadres
+Opmerkingen
+${esc(c.notes)}
+Wijzigingen opslaan
+
+Klant verwijderen
+:
+Contactpersoon: ${esc(c.contact||'-')}
+Telefoon: {c.phone?`<a href="tel:{esc(c.phone)}">${esc(c.phone)}`:'-'}
+E-mail: ${esc(c.email||'-')}
+Adres: ${esc(c.address||'-')}
+Opmerkingen: ${esc(c.notes||'-')}
+} </div> <div class="panel"> <h2>Gekoppelde projecten (${linked.length})</h2> ${linked.map(p=>
+
+${esc(p.number)} – ${esc(p.name)}
+${esc(p.address||'Geen adres')}
+Open projectdossier & dagrapporten →
+
+).join('')||'<p class="muted">Nog geen gekoppelde projecten.</p>'} </div>;
+}
+async function openProject(projectId){
+const records=await all();
+const p=records.find(x=>x.id===projectId && x.type==='project');
+if(!p){alert('Project niet gevonden');return;}
+const cs=records.filter(x=>x.type==='customer');
+const pReports=records.filter(x=>x.type==='daily' && x.project===p.number).sort((a,b)=>b.date.localeCompare(a.date));
+const pMaterials=records.filter(x=>x.type==='material' && x.project===p.number).sort((a,b)=>b.date.localeCompare(a.date));
+const pTools=records.filter(x=>x.type==='tool' && x.project===p.number).sort((a,b)=>b.date.localeCompare(a.date));
+const view=document.getElementById('view');
+view.innerHTML= <button class="secondary" onclick="show('projects')">← Terug naar projecten</button> <div class="panel"> <h2>Projectdossier: ${esc(p.number)} – ${esc(p.name)}</h2> ${isAdmin()?
+
+Projectnummer
+Projectnaam
+Klant
+Geen klant geselecteerd
+${cs.map(c=><option value="${esc(c.name)}" ${c.name===p.customer?'selected':''}>${esc(c.name)}</option>).join('')}
+Projectadres
+Telefoon contactpersoon
+Werkzaamheden / opdracht
+${esc(p.work)}
+Projectwijzigingen opslaan
+
+Project verwijderen
+:
+Klant: ${esc(p.customer||'-')}
+Locatie: ${esc(p.address||'-')}
+Telefoon locatie: {p.phone?`<a href="tel:{esc(p.phone)}">${esc(p.phone)}`:'-'}
+Opdracht: ${esc(p.work||'-')}
+`}
+Dagrapporten bij dit project (${pReports.length})
+${pReports.map(r=>renderItemHTML(r,'daily',false)).join('')||'Nog geen dagrapporten voor dit project.'}
+Gebruikte materialen (${pMaterials.length})
+${pMaterials.map(m=>renderItemHTML(m,'material',false)).join('')||'Nog geen materialen geregistreerd.'}
+Geregistreerd gereedschap (${pTools.length})
+${pTools.map(t=>renderItemHTML(t,'tool',false)).join('')||'Nog geen gereedschap geregistreerd.'}
+`;
+}
+/* --- OPSLAAN & BEWERKEN --- */
+async function saveCustomer(e){
+e.preventDefault();
+const f=new FormData(e.target);
+await put({id:id(),type:'customer',name:f.get('name').trim(),contact:f.get('contact'),phone:f.get('phone'),email:f.get('email'),address:f.get('address'),notes:f.get('notes'),by:current.name,at:new Date().toISOString()});
+show('customers');
+}
+async function saveCustomerEdit(e){
+e.preventDefault();
+const f=new FormData(e.target);
+const records=await all();
+const old=records.find(x=>x.id===f.get('id') && x.type==='customer');
+if(!old) return;
+const newName=f.get('name').trim();
+await put({...old,name:newName,contact:f.get('contact'),phone:f.get('phone'),email:f.get('email'),address:f.get('address'),notes:f.get('notes')});
+for(const p of records.filter(x=>x.type==='project' && x.customer===old.name)){
+await put({...p,customer:newName});
+}
+openCustomer(old.id);
+}
+async function saveProject(e){
+e.preventDefault();
+const f=new FormData(e.target);
+await put({id:id(),type:'project',number:f.get('number').trim(),name:f.get('name').trim(),customer:f.get('customer'),address:f.get('address'),phone:f.get('phone'),work:f.get('work'),by:current.name,at:new Date().toISOString()});
+show('projects');
+}
+async function saveProjectEdit(e){
+e.preventDefault();
+const f=new FormData(e.target);
+const records=await all();
+const old=records.find(x=>x.id===f.get('id') && x.type==='project');
+if(!old) return;
+const newNumber=f.get('number').trim();
+await put({...old,number:newNumber,name:f.get('name').trim(),customer:f.get('customer'),address:f.get('address'),phone:f.get('phone'),work:f.get('work')});
+if(old.number!==newNumber){
+for(const item of records.filter(x=>x.project===old.number)){
+await put({...item,project:newNumber});
+}
+}
+openProject(old.id);
+}
+function compressImage(file, maxWidth=1200, quality=0.75){
+return new Promise((res,rej)=>{
+const reader=new FileReader();
+reader.onload=ev=>{
+const img=new Image();
+img.onload=()=>{
+const scale=Math.min(1, maxWidth/img.width);
+const canvas=document.createElement('canvas');
+canvas.width=img.widthscale;
+canvas.height=img.heightscale;
+canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+res({name:file.name,data:canvas.toDataURL('image/jpeg',quality)});
+};
+img.onerror=rej;
+img.src=ev.target.result;
+};
+reader.onerror=rej;
+reader.readAsDataURL(file);
+});
+}
+async function saveDaily(e){
+e.preventDefault();
+const f=new FormData(e.target);
+const files=[...e.target.photos.files];
+const photos=[];
+for(const x of files) photos.push(await compressImage(x));
+await put({id:id(),type:'daily',date:f.get('date'),project:f.get('project'),done:f.get('done'),notes:f.get('notes'),handover:f.get('handover'),photos,by:current.name,at:new Date().toISOString()});
+show('daily');
+}
+async function saveMaterial(e){
+e.preventDefault();
+const f=new FormData(e.target);
+await put({id:id(),type:'material',date:f.get('date'),project:f.get('project'),material:f.get('material'),quantity:f.get('quantity'),supplier:f.get('supplier'),purpose:f.get('purpose'),by:current.name,at:new Date().toISOString()});
+show('materials');
+}
+async function saveTool(e){
+e.preventDefault();
+const f=new FormData(e.target);
+await put({id:id(),type:'tool',date:f.get('date'),project:f.get('project'),tool:f.get('tool'),quantity:f.get('quantity'),notes:f.get('notes'),by:current.name,at:new Date().toISOString()});
+show('tools');
+}
+async function savePlan(e){
+e.preventDefault();
+const f=new FormData(e.target);
+await put({id:id(),type:'plan',date:f.get('date'),project:f.get('project'),team:f.get('team'),work:f.get('work'),notes:f.get('notes'),by:current.name,at:new Date().toISOString()});
+show('planning');
+}
+async function deleteRecord(recordId, returnView){
+if(!confirm('Weet je zeker dat je dit item wilt verwijderen?')) return;
+await del(recordId);
+if(returnView) show(returnView);
+}
+/* --- LIJSTEN RENDEREN --- */
+function renderItemHTML(x, type, allowDelete=true){
+const canDel=allowDelete && (isAdmin() || x.by===current.name);
+let body='';
+if(type==='daily'){
+body=`
+${esc(x.done)}
+${x.notes?<p class="muted" style="margin:4px 0"><b>Bijzonderheden:</b> ${esc(x.notes)}</p>:''}
+${x.handover?<div class="notice" style="margin:6px 0"><b>Overdracht collega's:</b> ${esc(x.handover)}</div>:''}
+${(x.photos&&x.photos.length)?<div class="photos">${x.photos.map(ph=>).join('')}</div>:''}
+; } else if(type==='material'){ body=
+\({esc(x.material)}</b> \){x.quantity?· ${esc(x.quantity)}:''} {x.supplier?`({esc(x.supplier)})`:''}
+${x.purpose?<p class="muted" style="margin:4px 0">${esc(x.purpose)}</p>:''}
+; } else if(type==='tool'){ body=
+\({esc(x.tool)}</b> \){x.quantity?· ${esc(x.quantity)}:''}
+${x.notes?<p class="muted" style="margin:4px 0">${esc(x.notes)}</p>:''}
+; } else if(type==='plan'){ body=
+${esc(x.work)}
+Team: \(esc(x.team)\){x.notes?· <b>Let op:</b> ${esc(x.notes)}:''}
+`;
+}
+return  <div class="item"> <div class="row"> <div><b>${esc(x.date)} · Project ${esc(x.project)}</b> <small class="muted">door ${esc(x.by)}</small></div> ${canDel?Verwijder:''} </div> ${body} </div>;
+}
+async function loadLists(){
+const a=await all();
+const cs=a.filter(x=>x.type==='customer').sort((x,y)=>x.name.localeCompare(y.name));
+const ps=a.filter(x=>x.type==='project').sort((x,y)=>y.number.localeCompare(x.number));
+const opts=ps.map(p=><option value="${esc(p.number)}">${esc(p.number)} – ${esc(p.name)}</option>).join('');
+['dailyProject','materialProject','toolProject','planProject'].forEach(elId=>{
+const el=document.getElementById(elId);
+if(el) el.innerHTML='Selecteer project...'+opts;
+});
+const pc=document.getElementById('projectCustomer');
+if(pc) pc.innerHTML='Geen klant geselecteerd'+cs.map(c=><option value="${esc(c.name)}">${esc(c.name)}</option>).join('');
+// Klantenlijst + zoekfilter
+const cl=document.getElementById('customerList');
+if(cl){
+const q=(document.getElementById('customerSearch')?.value||'').toLowerCase();
+const filtered=cs.filter(c=>[c.name,c.address,c.contact].join(' ').toLowerCase().includes(q));
+cl.innerHTML=filtered.map(c=> <button class="card-btn" onclick="openCustomer('${c.id}')"> <b>${esc(c.name)}</b> <div>${esc(c.address||'Geen adres')} ${c.phone?· ${esc(c.phone)}:''}</div> <small class="muted">${esc(c.contact||'Geen contactpersoon')} · Tik om dossier te openen →</small> </button> ).join('')||'Geen klanten gevonden.';
+}
+// Projectenlijst + zoekfilter
+const pl=document.getElementById('projectList');
+if(pl){
+const q=(document.getElementById('projectSearch')?.value||'').toLowerCase();
+const filtered=ps.filter(p=>[p.number,p.name,p.customer,p.address].join(' ').toLowerCase().includes(q));
+pl.innerHTML=filtered.map(p=><button class="card-btn" onclick="openProject('${p.id}')"> <b>${esc(p.number)} – ${esc(p.name)}</b> <div>${esc(p.customer||'Geen klant')} · ${esc(p.address||'Geen adres')}</div> <small class="muted">Tik om projectdossier & rapporten te openen →</small> </button>).join('')||'Geen projecten gevonden.';
+}
+// Standaard lijsten
+[['dailyList','daily'],['materialList','material'],['toolList','tool'],['planList','plan']].forEach(([elId,type])=>{
+const node=document.getElementById(elId);
+if(!node) return;
+const arr=a.filter(x=>x.type===type).sort((x,y)=>(y.date+y.at).localeCompare(x.date+x.at));
+node.innerHTML=arr.map(x=>renderItemHTML(x,type,true)).join('')||'Nog geen registraties.';
+});
+// Dashboard overzichten
+const hPlan=document.getElementById('homePlanList');
+if(hPlan){
+const todayPlans=a.filter(x=>x.type==='plan' && x.date===today());
+hPlan.innerHTML=todayPlans.map(x=>renderItemHTML(x,'plan',false)).join('')||'Geen planning voor vandaag ingevoerd.';
+}
+const hHandover=document.getElementById('homeHandoverList');
+if(hHandover){
+const handovers=a.filter(x=>x.type==='daily' && x.handover && x.handover.trim()!=='').sort((x,y)=>y.at.localeCompare(x.at)).slice(0,3);
+hHandover.innerHTML=handovers.map(x=>renderItemHTML(x,'daily',false)).join('')||'Geen recente overdrachtberichten.';
+}
+}
+/* --- BACK-UP EXPORT / IMPORT --- */
+async function exportData(){
+const records=await all();
+const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),records},null,2)],{type:'application/json'});
+const a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download=bedrijfsportaal-backup-${today()}.json;
+a.click();
+}
+function importData(e){
+const file=e.target.files[0];
+if(!file) return;
+const reader=new FileReader();
+reader.onload=async ev=>{
+try{
+const parsed=JSON.parse(ev.target.result);
+if(!Array.isArray(parsed.records)) throw new Error('Ongeldig formaat');
+if(!confirm(Wil je ${parsed.records.length} records inladen? Bestaande records met hetzelfde ID worden bijgewerkt.)) return;
+for(const rec of parsed.records) await put(rec);
+alert('Back-up succesvol hersteld!');
+show('home');
+}catch(err){
+alert('Fout bij inlezen van back-upbestand: '+err.message);
+}
+};
+reader.readAsText(file);
+}
+window.addEventListener('online',()=>document.querySelector('#status').textContent='Online');
+window.addEventListener('offline',()=>document.querySelector('#status').textContent='Offline');
 openDB().then(x=>db=x);
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script>
-</body></html>
+if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+
+
+### Belangrijkste technische verbetering onder de motorkap
+* **Foto-compressie:** Omdat smartphonefoto's al snel 4 tot 8 MB per stuk zijn en `IndexedDB` op mobiele browsers een opslaglimiet heeft, worden foto's bij een dagrapport nu automatisch verkleind naar maximaal `1200px` breedte. Zo loopt de lokale opslag niet vast en blijven back-upbestanden compact.
+
+<FollowUp>
+Wil je dat ik ook het bijbehorende **`sw.js` (Service Worker)** en **`manifest.webmanifest`** bestand voor je genereer zodat de app echt installeerbaar is op telefoons en 100% offline werkt?
+</FollowUp>
+AI-reacties kunnen fouten bevatten. Neem voor juridisch advies contact op met een professional. Meer informatie
+
+Kan je ook nog een kopje maken met waar de inhuur krachten en werknemers in staan met gegevens zodat iedereen die kan zien zodat er als het moet een telefoon nummer bekeken kan worden.
+
+Ik heb een nieuw tabblad Collega's & Inhuur (en een snelkoppeling op het startscherm) toegevoegd aan de webapp.
+
+Wat er nieuw is in deze versie:
+
+• Voor iedereen zichtbaar: Zowel werknemers als beheerders kunnen het overzicht bekijken, inclusief een zoekbalk en een directe bel-knop naast het telefoonnummer voor op de bouwplaats.
+• Onderscheid Werknemer / Inhuur (ZZP): Bij elk persoon staat duidelijk een label of het een Vaste werknemer is (inclusief de bestaande testaccounts die direct zichtbaar zijn) of een Inhuur / ZZP'er (inclusief bedrijfsnaam en specialisme).
+• Beheer voor beheerders: Alleen beheerders kunnen nieuwe werknemers of inhuurkrachten toevoegen, gegevens aanpassen of verwijderen.
+Hier is de volledige, bijgewerkte index.html:
+html
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#243747">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Bedrijfsportaal</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#17212b;background:#f3f5f7}
+*{box-sizing:border-box}body{margin:0}
+header{background:#243747;color:white;padding:18px 16px 14px;position:sticky;top:0;z-index:3}
+header h1{font-size:20px;margin:0}header small{opacity:.8}
+.wrap{max-width:900px;margin:auto;padding:14px}
+.panel{background:white;border:1px solid #e0e5e9;border-radius:14px;padding:15px;margin:12px 0;box-shadow:0 2px 8px #13202b0a}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:12px 0 6px}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+input,select,textarea,button{font:inherit;width:100%;border-radius:9px;padding:11px;border:1px solid #cbd4dc;background:white;color:#17212b}
+textarea{min-height:84px;resize:vertical}
+button{background:#243747;color:white;border:0;font-weight:650;margin-top:10px;cursor:pointer}
+button.secondary{background:#e8edf1;color:#243747}
+button.danger{background:#a83232;color:white}
+button.small{width:auto;padding:6px 10px;font-size:12px;margin:0}
+a.call-btn{display:inline-block;background:#e6f4eb;color:#17633a;text-decoration:none;font-weight:650;font-size:13px;padding:6px 11px;border-radius:8px;border:1px solid #c5e6d1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
+.tile{padding:14px;background:#edf2f5;border-radius:12px;border:1px solid #dfe6eb;text-align:left;color:#17212b;margin:0}
+.tile b{display:block;margin-bottom:4px}
+.muted{color:#66737e;font-size:13px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hidden{display:none!important}
+.pill{display:inline-block;background:#e6f4eb;color:#17633a;border-radius:20px;padding:4px 9px;font-size:12px}
+.pill.warn{background:#fff5d9;color:#654b00}
+.pill.info{background:#e3eef8;color:#1b4f7a}
+.notice{padding:10px;border-radius:9px;background:#fff5d9;color:#654b00;font-size:13px}
+.item{border-top:1px solid #e7ebee;padding:12px 0}.item:first-child{border-top:0}
+.card-btn{display:block;width:100%;text-align:left;background:#f8fafb;border:1px solid #dfe6eb;color:#17212b;padding:12px;border-radius:10px;margin:8px 0}
+.card-btn:hover{background:#edf2f5}
+nav{display:flex;gap:7px;overflow:auto;padding:8px 0}
+nav button{white-space:nowrap;width:auto;margin:0;padding:8px 12px}
+nav button.active{background:#243747;color:white}
+footer{padding:20px;text-align:center;color:#687681;font-size:12px}
+#login{max-width:430px;margin:8vh auto;padding:18px}
+small{font-size:12px}
+.photos{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.photos img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid #dfe6eb}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <div><h1>Bedrijfsportaal</h1><small>Bouw & interieurbouw</small></div>
+    <div id="status" class="pill">Offline klaar</div>
+  </div>
+</header>
+
+<div id="login" class="panel">
+  <h2>Inloggen</h2>
+  <p class="muted">Lokale demonstratieomgeving. De accounts hieronder zijn uitsluitend testaccounts.</p>
+  <form onsubmit="login(event)">
+    <label>Gebruikersnaam</label>
+    <input id="username" autocomplete="username" value="beheerder" required>
+    <label>Wachtwoord</label>
+    <input id="password" type="password" autocomplete="current-password" value="demo123" required>
+    <button type="submit">Inloggen</button>
+  </form>
+  <div class="notice" style="margin-top:12px">Test: beheerder / demo123 of werknemer1 / demo123</div>
+</div>
+
+<main id="app" class="wrap hidden">
+  <div class="panel row">
+    <div><b id="welcome"></b><div class="muted" id="role"></div></div>
+    <button class="secondary small" onclick="logout()">Uitloggen</button>
+  </div>
+  <nav id="nav"></nav>
+  <section id="view"></section>
+  <footer>Starterversie · gegevens worden lokaal op dit apparaat opgeslagen</footer>
+</main>
+
+<script>
+const DB='bedrijfsportaal_v1', STORE='records';
+let db, current=null, active='home';
+
+const demoUsers=[
+  {username:'beheerder',password:'demo123',name:'Demo Beheerder',role:'admin',phone:'06-12345678',functionTitle:'Uitvoerder / Beheer'},
+  {username:'beheerder2',password:'demo123',name:'Tweede Beheerder',role:'admin',phone:'06-23456789',functionTitle:'Projectleider'},
+  {username:'werknemer1',password:'demo123',name:'Demo Werknemer',role:'employee',phone:'06-34567890',functionTitle:'Allround Timmerman'},
+  {username:'werknemer2',password:'demo123',name:'Tweede Werknemer',role:'employee',phone:'06-45678901',functionTitle:'Interieurbouwer'}
+];
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const r=indexedDB.open(DB,1);
+    r.onupgradeneeded=()=>{
+      const d=r.result;
+      if(!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE,{keyPath:'id'});
+    };
+    r.onsuccess=()=>resolve(r.result);
+    r.onerror=()=>reject(r.error);
+  });
+}
+
+function all(){return new Promise((res,rej)=>{const t=db.transaction(STORE,'readonly').objectStore(STORE).getAll();t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error)})}
+function put(v){return new Promise((res,rej)=>{const t=db.transaction(STORE,'readwrite').objectStore(STORE).put(v);t.onsuccess=()=>res();t.onerror=()=>rej(t.error)})}
+function del(id){return new Promise((res,rej)=>{const t=db.transaction(STORE,'readwrite').objectStore(STORE).delete(id);t.onsuccess=()=>res();t.onerror=()=>rej(t.error)})}
+
+const id=()=>crypto.randomUUID();
+const today=()=>new Date().toISOString().slice(0,10);
+const isAdmin=()=>current && current.role==='admin';
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function login(e){
+  if(e) e.preventDefault();
+  const u=document.querySelector('#username').value.trim();
+  const p=document.querySelector('#password').value;
+  const found=demoUsers.find(x=>x.username===u && x.password===p);
+  if(!found){alert('Onjuiste inloggegevens');return;}
+  current=found;
+  document.querySelector('#login').classList.add('hidden');
+  document.querySelector('#app').classList.remove('hidden');
+  document.querySelector('#welcome').textContent='Welkom, '+current.name;
+  document.querySelector('#role').textContent=isAdmin()?'Beheerder (volledige rechten)':'Werknemer (registratie & inzage)';
+  show('home');
+}
+
+function logout(){
+  current=null;
+  document.querySelector('#app').classList.add('hidden');
+  document.querySelector('#login').classList.remove('hidden');
+}
+
+function renderNav(){
+  const items=[
+    ['home','Overzicht'],
+    ['planning','Planning'],
+    ['projects','Projecten'],
+    ['daily','Dagrapport'],
+    ['materials','Materiaal'],
+    ['tools','Gereedschap'],
+    ['customers','Klanten'],
+    ['team','Collega\'s & Inhuur']
+  ];
+  if(isAdmin()) items.push(['users','Beheer & Back-up']);
+  document.querySelector('#nav').innerHTML=items.map(([k,v])=>`<button class="secondary ${active===k?'active':''}" onclick="show('${k}')">${v}</button>`).join('');
+}
+
+async function show(k){
+  active=k;
+  renderNav();
+  const v=document.querySelector('#view');
+  if(k==='home') v.innerHTML=home();
+  if(k==='customers') v.innerHTML=customers();
+  if(k==='projects') v.innerHTML=projects();
+  if(k==='daily') v.innerHTML=daily();
+  if(k==='materials') v.innerHTML=materials();
+  if(k==='tools') v.innerHTML=tools();
+  if(k==='planning') v.innerHTML=planning();
+  if(k==='team') v.innerHTML=team();
+  if(k==='users') v.innerHTML=users();
+  await loadLists();
+}
+
+function home(){
+  return `
+  <div class="panel">
+    <h2>Snelkoppelingen</h2>
+    <div class="grid">
+      <button class="tile" onclick="show('planning')"><b>Planning</b><span class="muted">Werkrooster bekijken</span></button>
+      <button class="tile" onclick="show('projects')"><b>Projecten</b><span class="muted">Dossiers & adressen</span></button>
+      <button class="tile" onclick="show('daily')"><b>Dagrapport</b><span class="muted">Werk & foto's melden</span></button>
+      <button class="tile" onclick="show('materials')"><b>Materiaal</b><span class="muted">Inkoop en verbruik</span></button>
+      <button class="tile" onclick="show('tools')"><b>Gereedschap</b><span class="muted">Meegenomen registreren</span></button>
+      <button class="tile" onclick="show('customers')"><b>Klanten</b><span class="muted">Contactgegevens</span></button>
+      <button class="tile" onclick="show('team')"><b>Collega's & Inhuur</b><span class="muted">Telefoonnummers & ZZP</span></button>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Planning vandaag (${today()})</h2>
+    <div id="homePlanList"><p class="muted">Laden...</p></div>
+  </div>
+  <div class="panel">
+    <h2>Laatste overdracht voor collega's</h2>
+    <div id="homeHandoverList"><p class="muted">Laden...</p></div>
+  </div>`;
+}
+
+function team(){
+  return `
+  ${isAdmin()?`
+  <div class="panel">
+    <h2>Werknemer of inhuurkracht toevoegen</h2>
+    <form onsubmit="saveTeamMember(event)">
+      <label>Type</label>
+      <select name="category" required>
+        <option value="Inhuur / ZZP">Inhuur / ZZP</option>
+        <option value="Werknemer">Vaste werknemer</option>
+      </select>
+      <label>Naam</label><input name="name" placeholder="Voor- en achternaam" required>
+      <label>Bedrijfsnaam (indien ZZP / onderaannemer)</label><input name="company" placeholder="Bijv. Jansen Timmerwerken">
+      <label>Functie / specialisme</label><input name="roleTitle" placeholder="Bijv. Meubelmaker, Elektricien, Loodgieter">
+      <label>Telefoonnummer</label><input name="phone" type="tel" placeholder="06-..." required>
+      <label>E-mail (optioneel)</label><input name="email" type="email">
+      <label>Bijzonderheden (bijv. VCA, eigen bus/gereedschap)</label><textarea name="notes"></textarea>
+      <button>Opslaan in smoelenboek</button>
+Wees voorzichtig met code.
+:''} <div class="panel"> <h2>Werknemers & Inhuurkrachten</h2> <input id="teamSearch" placeholder="Zoek op naam, bedrijf, functie of telefoonnummer..." oninput="loadLists()" style="margin-bottom:8px"> <div id="teamList"></div> </div>;
+}
+function customers(){
+return  ${isAdmin()?
+
+Klant toevoegen
+Naam / bedrijfsnaam
+Contactpersoon
+Telefoon
+E-mail
+Bezoekadres
+Opmerkingen
+Klant opslaan
+
+:''} <div class="panel"> <h2>Klantenbestand</h2> <input id="customerSearch" placeholder="Zoek op naam, plaats of contactpersoon..." oninput="loadLists()" style="margin-bottom:8px"> <div id="customerList"></div> </div>;
+}
+function projects(){
+return  ${isAdmin()?
+
+Project aanmaken
+Projectnummer
+Projectnaam
+Klant
+Projectadres
+Telefoon contactpersoon op locatie
+Werkzaamheden / opdrachtomschrijving
+Project opslaan
+
+:''} <div class="panel"> <h2>Projecten</h2> <input id="projectSearch" placeholder="Zoek op projectnummer, naam of klant..." oninput="loadLists()" style="margin-bottom:8px"> <div id="projectList"></div> </div>;
+}
+function daily(){
+return `
+
+Dagrapport / bijzonderheden
+Datum
+Project
+Wat is er uitgevoerd?
+Bijzonderheden / problemen
+Bericht voor collega's volgende werkdag
+Foto's toevoegen
+Foto's worden automatisch verkleind en lokaal op het apparaat bewaard.
+Dagrapport opslaan
+
+
+
+Eerdere dagrapporten
+
+`;
+}
+function materials(){
+return `
+
+Materiaalregistratie
+Datum
+Project
+Materiaal
+Aantal / hoeveelheid
+Leverancier / winkel
+Waarvoor gebruikt?
+Materiaal registreren
+
+
+
+Materiaalregistraties
+
+`;
+}
+function tools(){
+return `
+
+Gereedschap meenemen / registreren
+Datum
+Project
+Gereedschap
+Aantal / omschrijving
+Status / opmerking
+Gereedschap registreren
+
+
+
+Geregistreerd gereedschap
+
+`;
+}
+function planning(){
+return  ${isAdmin()?
+
+Werkzaamheden plannen
+Datum
+Project
+Werknemers / inhuur team
+Geplande werkzaamheden
+Aandachtspunten / meenemen
+Planning opslaan
+
+:''} <div class="panel"> <h2>Planningoverzicht</h2> <div id="planList"></div> </div>;
+}
+function users(){
+if(!isAdmin()) return 'Alleen toegankelijk voor beheerders.';
+return `
+
+Gebruikersbeheer (Inlogaccounts)
+In deze lokale versie zijn de inlogaccounts vast ingesteld. Medewerkers en inhuurkrachten zonder eigen inlog kun je toevoegen onder het tabblad Collega's & Inhuur.
+${demoUsers.map(u=><div class="item row"><div><b>${esc(u.name)}</b> <span class="muted">(${esc(u.username)})</span></div><span class="pill ${u.role==='admin'?'':'warn'}">${u.role==='admin'?'Beheerder':'Werknemer'}</span></div>).join('')}
+
+
+Gegevens back-up & overzetten
+Omdat gegevens lokaal op dit apparaat staan, kun je hier een volledige back-up (inclusief foto's) downloaden of terugzetten op een ander apparaat.
+Back-up downloaden (.json)
+Back-up terugzetten
+`;
+}
+/* --- DOSSIERS (KLANT, PROJECT & COLLEGA) --- */
+async function openTeamMember(memberId){
+const records=await all();
+const m=records.find(x=>x.id===memberId && x.type==='team');
+if(!m){alert('Persoon niet gevonden');return;}
+const view=document.getElementById('view');
+view.innerHTML= <button class="secondary" onclick="show('team')">← Terug naar Collega's & Inhuur</button> <div class="panel"> <h2>Gegevens: ${esc(m.name)}</h2> ${isAdmin()?
+
+Type
+<option value="Inhuur / ZZP" ${m.category==='Inhuur / ZZP'?'selected':''}>Inhuur / ZZP
+<option value="Werknemer" ${m.category==='Werknemer'?'selected':''}>Vaste werknemer
+Naam
+Bedrijfsnaam
+Functie / specialisme
+Telefoonnummer
+E-mail
+Bijzonderheden
+${esc(m.notes)}
+Wijzigingen opslaan
+
+Verwijderen uit lijst
+:
+${esc(m.category)}
+${m.company?<p><b>Bedrijf:</b> ${esc(m.company)}</p>:''}
+Functie / specialisme: ${esc(m.roleTitle||'-')}
+Telefoon: 📞 ${esc(m.phone)}
+${m.email?<p><b>E-mail:</b> <a href="mailto:${esc(m.email)}">${esc(m.email)}</a></p>:''}
+Bijzonderheden: ${esc(m.notes||'-')}
+} </div>;
+}
+async function openCustomer(customerId){
+const records=await all();
+const c=records.find(x=>x.id===customerId && x.type==='customer');
+if(!c){alert('Klant niet gevonden');return;}
+const linked=records.filter(x=>x.type==='project' && x.customer===c.name);
+const view=document.getElementById('view');
+view.innerHTML= <button class="secondary" onclick="show('customers')">← Terug naar klanten</button> <div class="panel"> <h2>Klantdossier: ${esc(c.name)}</h2> ${isAdmin()?
+
+Naam / bedrijfsnaam
+Contactpersoon
+Telefoon
+E-mail
+Bezoekadres
+Opmerkingen
+${esc(c.notes)}
+Wijzigingen opslaan
+
+Klant verwijderen
+:
+Contactpersoon: ${esc(c.contact||'-')}
+Telefoon: {c.phone?`<a class="call-btn" href="tel:{esc(c.phone)}">📞 ${esc(c.phone)}`:'-'}
+E-mail: ${esc(c.email||'-')}
+Adres: ${esc(c.address||'-')}
+Opmerkingen: ${esc(c.notes||'-')}
+} </div> <div class="panel"> <h2>Gekoppelde projecten (${linked.length})</h2> ${linked.map(p=>
+
+${esc(p.number)} – ${esc(p.name)}
+${esc(p.address||'Geen adres')}
+Open projectdossier & dagrapporten →
+
+).join('')||'<p class="muted">Nog geen gekoppelde projecten.</p>'} </div>;
+}
+async function openProject(projectId){
+const records=await all();
+const p=records.find(x=>x.id===projectId && x.type==='project');
+if(!p){alert('Project niet gevonden');return;}
+const cs=records.filter(x=>x.type==='customer');
+const pReports=records.filter(x=>x.type==='daily' && x.project===p.number).sort((a,b)=>b.date.localeCompare(a.date));
+const pMaterials=records.filter(x=>x.type==='material' && x.project===p.number).sort((a,b)=>b.date.localeCompare(a.date));
+const pTools=records.filter(x=>x.type==='tool' && x.project===p.number).sort((a,b)=>b.date.localeCompare(a.date));
+const view=document.getElementById('view');
+view.innerHTML= <button class="secondary" onclick="show('projects')">← Terug naar projecten</button> <div class="panel"> <h2>Projectdossier: ${esc(p.number)} – ${esc(p.name)}</h2> ${isAdmin()?
+
+Projectnummer
+Projectnaam
+Klant
+Geen klant geselecteerd
+${cs.map(c=><option value="${esc(c.name)}" ${c.name===p.customer?'selected':''}>${esc(c.name)}</option>).join('')}
+Projectadres
+Telefoon contactpersoon
+Werkzaamheden / opdracht
+${esc(p.work)}
+Projectwijzigingen opslaan
+
+Project verwijderen
+:
+Klant: ${esc(p.customer||'-')}
+Locatie: ${esc(p.address||'-')}
+Telefoon locatie: {p.phone?`<a class="call-btn" href="tel:{esc(p.phone)}">📞 ${esc(p.phone)}`:'-'}
+Opdracht: ${esc(p.work||'-')}
+`}
+Dagrapporten bij dit project (${pReports.length})
+${pReports.map(r=>renderItemHTML(r,'daily',false)).join('')||'Nog geen dagrapporten voor dit project.'}
+Gebruikte materialen (${pMaterials.length})
+${pMaterials.map(m=>renderItemHTML(m,'material',false)).join('')||'Nog geen materialen geregistreerd.'}
+Geregistreerd gereedschap (${pTools.length})
+${pTools.map(t=>renderItemHTML(t,'tool',false)).join('')||'Nog geen gereedschap geregistreerd.'}
+`;
+}
+/* --- OPSLAAN & BEWERKEN --- */
+async function saveTeamMember(e){
+e.preventDefault();
+const f=new FormData(e.target);
+await put({id:id(),type:'team',category:f.get('category'),name:f.get('name').trim(),company:f.get('company').trim(),roleTitle:f.get('roleTitle').trim(),phone:f.get('phone').trim(),email:f.get('email').trim(),notes:f.get('notes'),by:current.name,at:new Date().toISOString()});
+show('team');
+}
+async function saveTeamEdit(e){
+e.preventDefault();
+const f=new FormData(e.target);
+const records=await all();
+const old=records.find(x=>x.id===f.get('id') && x.type==='team');
+if(!old) return;
+await put({...old,category:f.get('category'),name:f.get('name').trim(),company:f.get('company').trim(),roleTitle:f.get('roleTitle').trim(),phone:f.get('phone').trim(),email:f.get('email').trim(),notes:f.get('notes')});
+openTeamMember(old.id);
+}
+async function saveCustomer(e){
+e.preventDefault();
+const f=new FormData(e.target);
+await put({id:id(),type:'customer',name:f.get('name').trim(),contact:f.get('contact'),phone:f.get('phone'),email:f.get('email'),address:f.get('address'),notes:f.get('notes'),by:current.name,at:new Date().toISOString()});
+show('customers');
+}
+async function saveCustomerEdit(e){
+e.preventDefault();
+const f=new FormData(e.target);
+const records=await all();
+const old=records.find(x=>x.id===f.get('id') && x.type==='customer');
+if(!old) return;
+const newName=f.get('name').trim();
+await put({...old,name:newName,contact:f.get('contact'),phone:f.get('phone'),email:f.get('email'),address:f.get('address'),notes:f.get('notes')});
+for(const p of records.filter(x=>x.type==='project' && x.customer===old.name)){
+await put({...p,customer:newName});
+}
+openCustomer(old.id);
+}
+async function saveProject(e){
+e.preventDefault();
+const f=new FormData(e.target);
+await put({id:id(),type:'project',number:f.get('number').trim(),name:f.get('name').trim(),customer:f.get('customer'),address:f.get('address'),phone:f.get('phone'),work:f.get('work'),by:current.name,at:new Date().toISOString()});
+show('projects');
+}
+async function saveProjectEdit(e){
+e.preventDefault();
+const f=new FormData(e.target);
+const records=await all();
+const old=records.find(x=>x.id===f.get('id') && x.type==='project');
+if(!old) return;
+const newNumber=f.get('number').trim();
+await put({...old,number:newNumber,name:f.get('name').trim(),customer:f.get('customer'),address:f.get('address'),phone:f.get('phone'),work:f.get('work')});
+if(old.number!==newNumber){
+for(const item of records.filter(x=>x.project===old.number)){
+await put({...item,project:newNumber});
+}
+}
+openProject(old.id);
+}
+function compressImage(file, maxWidth=1200, quality=0.75){
+return new Promise((res,rej)=>{
+const reader=new FileReader();
+reader.onload=ev=>{
+const img=new Image();
+img.onload=()=>{
+const scale=Math.min(1, maxWidth/img.width);
+const canvas=document.createElement('canvas');
+canvas.width=img.widthscale; canvas.height=img.heightscale;
+canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+res({name:file.name,data:canvas.toDataURL('image/jpeg',quality)});
+};
+img.onerror=rej;
+img.src=ev.target.result;
+};
+reader.onerror=rej;
+reader.readAsDataURL(file);
+});
+}
+async function saveDaily(e){
+e.preventDefault();
+const f=new FormData(e.target);
+const files=[...e.target.photos.files];
+const photos=[];
+for(const x of files) photos.push(await compressImage(x));
+await put({id:id(),type:'daily',date:f.get('date'),project:f.get('project'),done:f.get('done'),notes:f.get('notes'),handover:f.get('handover'),photos,by:current.name,at:new Date().toISOString()});
+show('daily');
+}
+async function saveMaterial(e){
+e.preventDefault();
+const f=new FormData(e.target);
+await put({id:id(),type:'material',date:f.get('date'),project:f.get('project'),material:f.get('material'),quantity:f.get('quantity'),supplier:f.get('supplier'),purpose:f.get('purpose'),by:current.name,at:new Date().toISOString()});
+show('materials');
+}
+async function saveTool(e){
+e.preventDefault();
+const f=new FormData(e.target);
+await put({id:id(),type:'tool',date:f.get('date'),project:f.get('project'),tool:f.get('tool'),quantity:f.get('quantity'),notes:f.get('notes'),by:current.name,at:new Date().toISOString()});
+show('tools');
+}
+async function savePlan(e){
+e.preventDefault();
+const f=new FormData(e.target);
+await put({id:id(),type:'plan',date:f.get('date'),project:f.get('project'),team:f.get('team'),work:f.get('work'),notes:f.get('notes'),by:current.name,at:new Date().toISOString()});
+show('planning');
+}
+async function deleteRecord(recordId, returnView){
+if(!confirm('Weet je zeker dat je dit item wilt verwijderen?')) return;
+await del(recordId);
+if(returnView) show(returnView);
+}
+/* --- LIJSTEN RENDEREN --- */
+function renderItemHTML(x, type, allowDelete=true){
+const canDel=allowDelete && (isAdmin() || x.by===current.name);
+let body='';
+if(type==='daily'){
+body=`
+${esc(x.done)}
+${x.notes?<p class="muted" style="margin:4px 0"><b>Bijzonderheden:</b> ${esc(x.notes)}</p>:''}
+${x.handover?<div class="notice" style="margin:6px 0"><b>Overdracht collega's:</b> ${esc(x.handover)}</div>:''}
+${(x.photos&&x.photos.length)?<div class="photos">${x.photos.map(ph=>).join('')}</div>:''}
+; } else if(type==='material'){ body=
+\({esc(x.material)}</b> \){x.quantity?· ${esc(x.quantity)}:''} {x.supplier?`({esc(x.supplier)})`:''}
+${x.purpose?<p class="muted" style="margin:4px 0">${esc(x.purpose)}</p>:''}
+; } else if(type==='tool'){ body=
+\({esc(x.tool)}</b> \){x.quantity?· ${esc(x.quantity)}:''}
+${x.notes?<p class="muted" style="margin:4px 0">${esc(x.notes)}</p>:''}
+; } else if(type==='plan'){ body=
+${esc(x.work)}
+Team: \(esc(x.team)\){x.notes?· <b>Let op:</b> ${esc(x.notes)}:''}
+`;
+}
+return  <div class="item"> <div class="row"> <div><b>${esc(x.date)} · Project ${esc(x.project)}</b> <small class="muted">door ${esc(x.by)}</small></div> ${canDel?Verwijder:''} </div> ${body} </div>;
+}
+async function loadLists(){
+const a=await all();
+const cs=a.filter(x=>x.type==='customer').sort((x,y)=>x.name.localeCompare(y.name));
+const ps=a.filter(x=>x.type==='project').sort((x,y)=>y.number.localeCompare(x.number));
+const opts=ps.map(p=><option value="${esc(p.number)}">${esc(p.number)} – ${esc(p.name)}</option>).join('');
+['dailyProject','materialProject','toolProject','planProject'].forEach(elId=>{
+const el=document.getElementById(elId);
+if(el) el.innerHTML='Selecteer project...'+opts;
+});
+const pc=document.getElementById('projectCustomer');
+if(pc) pc.innerHTML='Geen klant geselecteerd'+cs.map(c=><option value="${esc(c.name)}">${esc(c.name)}</option>).join('');
+// Teamlijst (vaste demoUsers + zelf toegevoegde werknemers & inhuur)
+const tl=document.getElementById('teamList');
+if(tl){
+const q=(document.getElementById('teamSearch')?.value||'').toLowerCase();
+const baseUsers=demoUsers.map(u=>({id:null,category:'Werknemer',name:u.name,company:'',roleTitle:u.functionTitle||'Medewerker',phone:u.phone||'',notes:'Standaard inlogaccount'}));
+const savedTeam=a.filter(x=>x.type==='team');
+const combined=[...baseUsers,...savedTeam].sort((x,y)=>x.name.localeCompare(y.name));
+const filtered=combined.filter(m=>[m.name,m.company,m.roleTitle,m.phone,m.category].join(' ').toLowerCase().includes(q));
+tl.innerHTML=filtered.map(m=> <div class="item"> <div class="row"> <div> <b>${esc(m.name)}</b> ${m.company?(${esc(m.company)}):''} <span class="pill ${m.category==='Werknemer'?'':'info'}" style="margin-left:4px">${esc(m.category)}</span> <div class="muted" style="margin-top:3px">${esc(m.roleTitle||'Algemeen')} ${m.notes?· ${esc(m.notes)}:''}</div> </div> <div style="display:flex;gap:6px;align-items:center"> ${m.phone?📞 ${esc(m.phone)}:''} ${(m.id && isAdmin())?Bewerk:''} </div> </div> </div> ).join('')||'Geen collega's of inhuurkrachten gevonden.';
+}
+// Klantenlijst + zoekfilter
+const cl=document.getElementById('customerList');
+if(cl){
+const q=(document.getElementById('customerSearch')?.value||'').toLowerCase();
+const filtered=cs.filter(c=>[c.name,c.address,c.contact].join(' ').toLowerCase().includes(q));
+cl.innerHTML=filtered.map(c=> <button class="card-btn" onclick="openCustomer('${c.id}')"> <b>${esc(c.name)}</b> <div>${esc(c.address||'Geen adres')} ${c.phone?· ${esc(c.phone)}:''}</div> <small class="muted">${esc(c.contact||'Geen contactpersoon')} · Tik om dossier te openen →</small> </button> ).join('')||'Geen klanten gevonden.';
+}
+// Projectenlijst + zoekfilter
+const pl=document.getElementById('projectList');
+if(pl){
+const q=(document.getElementById('projectSearch')?.value||'').toLowerCase();
+const filtered=ps.filter(p=>[p.number,p.name,p.customer,p.address].join(' ').toLowerCase().includes(q));
+pl.innerHTML=filtered.map(p=><button class="card-btn" onclick="openProject('${p.id}')"> <b>${esc(p.number)} – ${esc(p.name)}</b> <div>${esc(p.customer||'Geen klant')} · ${esc(p.address||'Geen adres')}</div> <small class="muted">Tik om projectdossier & rapporten te openen →</small> </button>).join('')||'Geen projecten gevonden.';
+}
+// Standaard lijsten
+[['dailyList','daily'],['materialList','material'],['toolList','tool'],['planList','plan']].forEach(([elId,type])=>{
+const node=document.getElementById(elId);
+if(!node) return;
+const arr=a.filter(x=>x.type===type).sort((x,y)=>(y.date+y.at).localeCompare(x.date+x.at));
+node.innerHTML=arr.map(x=>renderItemHTML(x,type,true)).join('')||'Nog geen registraties.';
+});
+// Dashboard overzichten
+const hPlan=document.getElementById('homePlanList');
+if(hPlan){
+const todayPlans=a.filter(x=>x.type==='plan' && x.date===today());
+hPlan.innerHTML=todayPlans.map(x=>renderItemHTML(x,'plan',false)).join('')||'Geen planning voor vandaag ingevoerd.';
+}
+const hHandover=document.getElementById('homeHandoverList');
+if(hHandover){
+const handovers=a.filter(x=>x.type==='daily' && x.handover && x.handover.trim()!=='').sort((x,y)=>y.at.localeCompare(x.at)).slice(0,3);
+hHandover.innerHTML=handovers.map(x=>renderItemHTML(x,'daily',false)).join('')||'Geen recente overdrachtberichten.';
+}
+}
+/* --- BACK-UP EXPORT / IMPORT --- */
+async function exportData(){
+const records=await all();
+const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),records},null,2)],{type:'application/json'});
+const a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download=bedrijfsportaal-backup-${today()}.json;
+a.click();
+}
+function importData(e){
+const file=e.target.files[0];
+if(!file) return;
+const reader=new FileReader();
+reader.onload=async ev=>{
+try{
+const parsed=JSON.parse(ev.target.result);
+if(!Array.isArray(parsed.records)) throw new Error('Ongeldig formaat');
+if(!confirm(Wil je ${parsed.records.length} records inladen? Bestaande records met hetzelfde ID worden bijgewerkt.)) return;
+for(const rec of parsed.records) await put(rec);
+alert('Back-up succesvol hersteld!');
+show('home');
+}catch(err){
+alert('Fout bij inlezen van back-upbestand: '+err.message);
+}
+};
+reader.readAsText(file);
+}
+window.addEventListener('online',()=>document.querySelector('#status').textContent='Online');
+window.addEventListener('offline',()=>document.querySelector('#status').textContent='Offline');
+openDB().then(x=>db=x);
+if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+
+
+<FollowUp>
+Wil je dat ik de namen uit **Collega's & Inhuur** ook direct als aanvinkbare opties koppel bij het maken van een **Planning** (zodat je ze niet handmatig hoeft over te typen)?
+</FollowUp>
+AI-reacties kunnen fouten bevatten. Meer informatie
+
+En even een vraagje, zou het ook mogelijk zijn om een functie in te bouwen dat je ook met iemand kan bellen heel vlug via de webapp. Dit mag ook dmv WhatsApp zijn. Maar dat men in de bedrijfsapp gewoon op bellen kan drukken
+
+Ja, dat kan direct en zonder ingewikkelde servers. In de vorige code zat al een gewone belknop (tel:), maar we kunnen dit uitbreiden met een snelle bel- en WhatsApp-knop naast elk telefoonnummer (bij collega's, inhuurkrachten, klanten én projectlocaties), plus een snelbel-paneel op het startscherm.
+
+Hoe dit technisch werkt op telefoon & desktop:
+
+• Normaal bellen (tel:): Op een mobiele telefoon opent dit met één tik direct de bel-app met het nummer ingevuld.
+• WhatsApp-knop (https://wa.me...): Opent direct het WhatsApp-gesprek met die persoon (waar rechtsboven direct het bel-icoontje staat om via WhatsApp te bellen, ook handig als er op een bouwplaats slecht mobiel bereik is maar wel wifi). De code zet een Nederlands 06- nummer automatisch om naar het juiste internationale formaat (316...).
+Hieronder is de bijgewerkte index.html waarin dit overal is ingebouwd (inclusief een Snel bellen-blok bovenaan het startscherm):
+html
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#243747">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Bedrijfsportaal</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#17212b;background:#f3f5f7}
+*{box-sizing:border-box}body{margin:0}
+header{background:#243747;color:white;padding:18px 16px 14px;position:sticky;top:0;z-index:3}
+header h1{font-size:20px;margin:0}header small{opacity:.8}
+.wrap{max-width:900px;margin:auto;padding:14px}
+.panel{background:white;border:1px solid #e0e5e9;border-radius:14px;padding:15px;margin:12px 0;box-shadow:0 2px 8px #13202b0a}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:12px 0 6px}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+input,select,textarea,button{font:inherit;width:100%;border-radius:9px;padding:11px;border:1px solid #cbd4dc;background:white;color:#17212b}
+textarea{min-height:84px;resize:vertical}
+button{background:#243747;color:white;border:0;font-weight:650;margin-top:10px;cursor:pointer}
+button.secondary{background:#e8edf1;color:#243747}
+button.danger{background:#a83232;color:white}
+button.small{width:auto;padding:6px 10px;font-size:12px;margin:0}
+.action-group{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
+a.call-btn,a.wa-btn{display:inline-flex;align-items:center;gap:4px;text-decoration:none;font-weight:650;font-size:13px;padding:7px 11px;border-radius:8px;white-space:nowrap}
+a.call-btn{background:#243747;color:white}
+a.wa-btn{background:#e6f4eb;color:#17633a;border:1px solid #b7dfc5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
+.tile{padding:14px;background:#edf2f5;border-radius:12px;border:1px solid #dfe6eb;text-align:left;color:#17212b;margin:0}
+.tile b{display:block;margin-bottom:4px}
+.muted{color:#66737e;font-size:13px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hidden{display:none!important}
+.pill{display:inline-block;background:#e6f4eb;color:#17633a;border-radius:20px;padding:4px 9px;font-size:12px}
+.pill.warn{background:#fff5d9;color:#654b00}
+.pill.info{background:#e3eef8;color:#1b4f7a}
+.notice{padding:10px;border-radius:9px;background:#fff5d9;color:#654b00;font-size:13px}
+.item{border-top:1px solid #e7ebee;padding:12px 0}.item:first-child{border-top:0}
+.card-btn{display:block;width:100%;text-align:left;background:#f8fafb;border:1px solid #dfe6eb;color:#17212b;padding:12px;border-radius:10px;margin:8px 0}
+.card-btn:hover{background:#edf2f5}
+nav{display:flex;gap:7px;overflow:auto;padding:8px 0}
+nav button{white-space:nowrap;width:auto;margin:0;padding:8px 12px}
+nav button.active{background:#243747;color:white}
+footer{padding:20px;text-align:center;color:#687681;font-size:12px}
+#login{max-width:430px;margin:8vh auto;padding:18px}
+small{font-size:12px}
+.photos{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.photos img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid #dfe6eb}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <div><h1>Bedrijfsportaal</h1><small>Bouw & interieurbouw</small></div>
+    <div id="status" class="pill">Offline klaar</div>
+  </div>
+</header>
+
+<div id="login" class="panel">
+  <h2>Inloggen</h2>
+  <p class="muted">Lokale demonstratieomgeving. De accounts hieronder zijn uitsluitend testaccounts.</p>
+  <form onsubmit="login(event)">
+    <label>Gebruikersnaam</label>
+    <input id="username" autocomplete="username" value="beheerder" required>
+    <label>Wachtwoord</label>
+    <input id="password" type="password" autocomplete="current-password" value="demo123" required>
+    <button type="submit">Inloggen</button>
+  </form>
+  <div class="notice" style="margin-top:12px">Test: beheerder / demo123 of werknemer1 / demo123</div>
+</div>
+
+<main id="app" class="wrap hidden">
+  <div class="panel row">
+    <div><b id="welcome"></b><div class="muted" id="role"></div></div>
+    <button class="secondary small" onclick="logout()">Uitloggen</button>
+  </div>
+  <nav id="nav"></nav>
+  <section id="view"></section>
+  <footer>Starterversie · gegevens worden lokaal op dit apparaat opgeslagen</footer>
+</main>
+
+<script>
+const DB='bedrijfsportaal_v1', STORE='records';
+let db, current=null, active='home';
+
+const demoUsers=[
+  {username:'beheerder',password:'demo123',name:'Demo Beheerder',role:'admin',phone:'06-12345678',functionTitle:'Uitvoerder / Beheer'},
+  {username:'beheerder2',password:'demo123',name:'Tweede Beheerder',role:'admin',phone:'06-23456789',functionTitle:'Projectleider'},
+  {username:'werknemer1',password:'demo123',name:'Demo Werknemer',role:'employee',phone:'06-34567890',functionTitle:'Allround Timmerman'},
+  {username:'werknemer2',password:'demo123',name:'Tweede Werknemer',role:'employee',phone:'06-45678901',functionTitle:'Interieurbouwer'}
+];
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const r=indexedDB.open(DB,1);
+    r.onupgradeneeded=()=>{
+      const d=r.result;
+      if(!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE,{keyPath:'id'});
+    };
+    r.onsuccess=()=>resolve(r.result);
+    r.onerror=()=>reject(r.error);
+  });
+}
+
+function all(){return new Promise((res,rej)=>{const t=db.transaction(STORE,'readonly').objectStore(STORE).getAll();t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error)})}
+function put(v){return new Promise((res,rej)=>{const t=db.transaction(STORE,'readwrite').objectStore(STORE).put(v);t.onsuccess=()=>res();t.onerror=()=>rej(t.error)})}
+function del(id){return new Promise((res,rej)=>{const t=db.transaction(STORE,'readwrite').objectStore(STORE).delete(id);t.onsuccess=()=>res();t.onerror=()=>rej(t.error)})}
+
+const id=()=>crypto.randomUUID();
+const today=()=>new Date().toISOString().slice(0,10);
+const isAdmin=()=>current && current.role==='admin';
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+/* Hulpfunctie voor direct Bellen & WhatsApp knoppen */
+function contactButtons(phone, showNumber=true){
+  if(!phone || !phone.trim()) return '';
+  const cleanTel=phone.replace(/[^+\d]/g,'');
+  let waNum=cleanTel.replace(/^\+/,'');
+  if(waNum.startsWith('00')) waNum=waNum.slice(2);
+  else if(waNum.startsWith('0')) waNum='31'+waNum.slice(1);
+
+  return `
+  <span class="action-group">
+    <a class="call-btn" href="tel:${esc(cleanTel)}">📞 ${showNumber?esc(phone):'Bellen'}</a>
+    <a class="wa-btn" href="https://wa.me{esc(waNum)}" target="_blank" rel="noopener">💬 WhatsApp</a>
+  </span>`;
+}
+
+function login(e){
+  if(e) e.preventDefault();
+  const u=document.querySelector('#username').value.trim();
+  const p=document.querySelector('#password').value;
+  const found=demoUsers.find(x=>x.username===u && x.password===p);
+  if(!found){alert('Onjuiste inloggegevens');return;}
+  current=found;
+  document.querySelector('#login').classList.add('hidden');
+  document.querySelector('#app').classList.remove('hidden');
+  document.querySelector('#welcome').textContent='Welkom, '+current.name;
+  document.querySelector('#role').textContent=isAdmin()?'Beheerder (volledige rechten)':'Werknemer (registratie & inzage)';
+  show('home');
+}
+
+function logout(){
+  current=null;
+  document.querySelector('#app').classList.add('hidden');
+  document.querySelector('#login').classList.remove('hidden');
+}
+
+function renderNav(){
+  const items=[
+    ['home','Overzicht'],
+    ['team','Collega\'s & Inhuur'],
+    ['planning','Planning'],
+    ['projects','Projecten'],
+    ['daily','Dagrapport'],
+    ['materials','Materiaal'],
+    ['tools','Gereedschap'],
+    ['customers','Klanten']
+  ];
+  if(isAdmin()) items.push(['users','Beheer & Back-up']);
+  document.querySelector('#nav').innerHTML=items.map(([k,v])=>`<button class="secondary ${active===k?'active':''}" onclick="show('${k}')">${v}</button>`).join('');
+}
+
+async function show(k){
+  active=k;
+  renderNav();
+  const v=document.querySelector('#view');
+  if(k==='home') v.innerHTML=home();
+  if(k==='customers') v.innerHTML=customers();
+  if(k==='projects') v.innerHTML=projects();
+  if(k==='daily') v.innerHTML=daily();
+  if(k==='materials') v.innerHTML=materials();
+  if(k==='tools') v.innerHTML=tools();
+  if(k==='planning') v.innerHTML=planning();
+  if(k==='team') v.innerHTML=team();
+  if(k==='users') v.innerHTML=users();
+  await loadLists();
+}
+
+function home(){
+  return `
+  <div class="panel">
+    <h2>Snelkoppelingen</h2>
+    <div class="grid">
+      <button class="tile" onclick="show('team')"><b>Collega's & Inhuur</b><span class="muted">Direct bellen / WhatsApp</span></button>
+      <button class="tile" onclick="show('planning')"><b>Planning</b><span class="muted">Werkrooster bekijken</span></button>
+      <button class="tile" onclick="show('projects')"><b>Projecten</b><span class="muted">Dossiers & adressen</span></button>
+      <button class="tile" onclick="show('daily')"><b>Dagrapport</b><span class="muted">Werk & foto's melden</span></button>
+      <button class="tile" onclick="show('materials')"><b>Materiaal</b><span class="muted">Inkoop en verbruik</span></button>
+      <button class="tile" onclick="show('tools')"><b>Gereedschap</b><span class="muted">Meegenomen registreren</span></button>
+      <button class="tile" onclick="show('customers')"><b>Klanten</b><span class="muted">Contactgegevens</span></button>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="row"><h2>Snel bellen (Collega's & Inhuur)</h2><button class="secondary small" onclick="show('team')">Alle nummers →</button></div>
+    <div id="homeQuickCallList"><p class="muted">Laden...</p></div>
+  </div>
+  <div class="panel">
+    <h2>Planning vandaag (${today()})</h2>
+    <div id="homePlanList"><p class="muted">Laden...</p></div>
+  </div>
+  <div class="panel">
+    <h2>Laatste overdracht voor collega's</h2>
+    <div id="homeHandoverList"><p class="muted">Laden...</p></div>
+  </div>`;
+Wees voorzichtig met code.
+}
+function team(){
+return  ${isAdmin()?
+
+Werknemer of inhuurkracht toevoegen
+Type
+Inhuur / ZZP
+Vaste werknemer
+Naam
+Bedrijfsnaam (indien ZZP / onderaannemer)
+Functie / specialisme
+Telefoonnummer
+E-mail (optioneel)
+Bijzonderheden (bijv. VCA, eigen bus/gereedschap)
+Opslaan in smoelenboek
+
+:''} <div class="panel"> <h2>Werknemers & Inhuurkrachten</h2> <input id="teamSearch" placeholder="Zoek op naam, bedrijf, functie of telefoonnummer..." oninput="loadLists()" style="margin-bottom:8px"> <div id="teamList"></div> </div>;
+}
+function customers(){
+return  ${isAdmin()?
+
+Klant toevoegen
+Naam / bedrijfsnaam
+Contactpersoon
+Telefoon
+E-mail
+Bezoekadres
+Opmerkingen
+Klant opslaan
+
+:''} <div class="panel"> <h2>Klantenbestand</h2> <input id="customerSearch" placeholder="Zoek op naam, plaats of contactpersoon..." oninput="loadLists()" style="margin-bottom:8px"> <div id="customerList"></div> </div>;
+}
+function projects(){
+return  ${isAdmin()?
+
+Project aanmaken
+Projectnummer
+Projectnaam
+Klant
+Projectadres
+Telefoon contactpersoon op locatie
+Werkzaamheden / opdrachtomschrijving
+Project opslaan
+
+:''} <div class="panel"> <h2>Projecten</h2> <input id="projectSearch" placeholder="Zoek op projectnummer, naam of klant..." oninput="loadLists()" style="margin-bottom:8px"> <div id="projectList"></div> </div>;
+}
+function daily(){
+return `
+
+Dagrapport / bijzonderheden
+Datum
+Project
+Wat is er uitgevoerd?
+Bijzonderheden / problemen
+Bericht voor collega's volgende werkdag
+Foto's toevoegen
+Foto's worden automatisch verkleind en lokaal op het apparaat bewaard.
+Dagrapport opslaan
+
+
+
+Eerdere dagrapporten
+
+`;
+}
+function materials(){
+return `
+
+Materiaalregistratie
+Datum
+Project
+Materiaal
+Aantal / hoeveelheid
+Leverancier / winkel
+Waarvoor gebruikt?
+Materiaal registreren
+
+
+
+Materiaalregistraties
+
+`;
+}
+function tools(){
+return `
+
+Gereedschap meenemen / registreren
+Datum
+Project
+Gereedschap
+Aantal / omschrijving
+Status / opmerking
+Gereedschap registreren
+
+
+
+Geregistreerd gereedschap
+
+`;
+}
+function planning(){
+return  ${isAdmin()?
+
+Werkzaamheden plannen
+Datum
+Project
+Werknemers / inhuur team
+Geplande werkzaamheden
+Aandachtspunten / meenemen
+Planning opslaan
+
+:''} <div class="panel"> <h2>Planningoverzicht</h2> <div id="planList"></div> </div>;
+}
+function users(){
+if(!isAdmin()) return 'Alleen toegankelijk voor beheerders.';
+return `
+
+Gebruikersbeheer (Inlogaccounts)
+In deze lokale versie zijn de inlogaccounts vast ingesteld. Medewerkers en inhuurkrachten zonder eigen inlog kun je toevoegen onder het tabblad Collega's & Inhuur.
+${demoUsers.map(u=><div class="item row"><div><b>${esc(u.name)}</b> <span class="muted">(${esc(u.username)})</span></div><span class="pill ${u.role==='admin'?'':'warn'}">${u.role==='admin'?'Beheerder':'Werknemer'}</span></div>).join('')}
+
+
+Gegevens back-up & overzetten
+Omdat gegevens lokaal op dit apparaat staan, kun je hier een volledige back-up (inclusief foto's) downloaden of terugzetten op een ander apparaat.
+Back-up downloaden (.json)
+Back-up terugzetten
+`;
+}
+/* --- DOSSIERS (KLANT, PROJECT & COLLEGA) --- */
+async function openTeamMember(memberId){
+const records=await all();
+const m=records.find(x=>x.id===memberId && x.type==='team');
+if(!m){alert('Persoon niet gevonden');return;}
+const view=document.getElementById('view');
+view.innerHTML= <button class="secondary" onclick="show('team')">← Terug naar Collega's & Inhuur</button> <div class="panel"> <h2>Gegevens: ${esc(m.name)}</h2> ${isAdmin()?
+
+Type
+<option value="Inhuur / ZZP" ${m.category==='Inhuur / ZZP'?'selected':''}>Inhuur / ZZP
+<option value="Werknemer" ${m.category==='Werknemer'?'selected':''}>Vaste werknemer
+Naam
+Bedrijfsnaam
+Functie / specialisme
+Telefoonnummer
+E-mail
+Bijzonderheden
+${esc(m.notes)}
+Wijzigingen opslaan
+
+Verwijderen uit lijst
+:
+${esc(m.category)}
+${m.company?<p><b>Bedrijf:</b> ${esc(m.company)}</p>:''}
+Functie / specialisme: ${esc(m.roleTitle||'-')}
+${contactButtons(m.phone,true)}
+${m.email?<p><b>E-mail:</b> <a href="mailto:${esc(m.email)}">${esc(m.email)}</a></p>:''}
+Bijzonderheden: ${esc(m.notes||'-')}
+} </div>;
+}
+async function openCustomer(customerId){
+const records=await all();
+const c=records.find(x=>x.id===customerId && x.type==='customer');
+if(!c){alert('Klant niet gevonden');return;}
+const linked=records.filter(x=>x.type==='project' && x.customer===c.name);
+const view=document.getElementById('view');
+view.innerHTML= <button class="secondary" onclick="show('customers')">← Terug naar klanten</button> <div class="panel"> <h2>Klantdossier: ${esc(c.name)}</h2> ${c.phone?${contactButtons(c.phone,true)}:''} ${isAdmin()?
+
+Naam / bedrijfsnaam
+Contactpersoon
+Telefoon
+E-mail
+Bezoekadres
+Opmerkingen
+${esc(c.notes)}
+Wijzigingen opslaan
+
+Klant verwijderen
+:
+Contactpersoon: ${esc(c.contact||'-')}
+E-mail: ${esc(c.email||'-')}
+Adres: ${esc(c.address||'-')}
+Opmerkingen: ${esc(c.notes||'-')}
+} </div> <div class="panel"> <h2>Gekoppelde projecten (${linked.length})</h2> ${linked.map(p=>
+
+${esc(p.number)} – ${esc(p.name)}
+${esc(p.address||'Geen adres')}
+Open projectdossier & dagrapporten →
+
+).join('')||'<p class="muted">Nog geen gekoppelde projecten.</p>'} </div>;
+}
+async function openProject(projectId){
+const records=await all();
+const p=records.find(x=>x.id===projectId && x.type==='project');
+if(!p){alert('Project niet gevonden');return;}
+const cs=records.filter(x=>x.type==='customer');
+const pReports=records.filter(x=>x.type==='daily' && x.project===p.number).sort((a,b)=>b.date.localeCompare(a.date));
+const pMaterials=records.filter(x=>x.type==='material' && x.project===p.number).sort((a,b)=>b.date.localeCompare(a.date));
+const pTools=records.filter(x=>x.type==='tool' && x.project===p.number).sort((a,b)=>b.date.localeCompare(a.date));
+const view=document.getElementById('view');
+view.innerHTML= <button class="secondary" onclick="show('projects')">← Terug naar projecten</button> <div class="panel"> <h2>Projectdossier: ${esc(p.number)} – ${esc(p.name)}</h2> ${p.phone?${contactButtons(p.phone,true)}:''} ${isAdmin()?
+
+Projectnummer
+Projectnaam
+Klant
+Geen klant geselecteerd
+${cs.map(c=><option value="${esc(c.name)}" ${c.name===p.customer?'selected':''}>${esc(c.name)}</option>).join('')}
+Projectadres
+Telefoon contactpersoon
+Werkzaamheden / opdracht
+${esc(p.work)}
+Projectwijzigingen opslaan
+
+Project verwijderen
+:
+Klant: ${esc(p.customer||'-')}
+Locatie: ${esc(p.address||'-')}
+Opdracht: ${esc(p.work||'-')}
+`}
+Dagrapporten bij dit project (${pReports.length})
+${pReports.map(r=>renderItemHTML(r,'daily',false)).join('')||'Nog geen dagrapporten voor dit project.'}
+Gebruikte materialen (${pMaterials.length})
+${pMaterials.map(m=>renderItemHTML(m,'material',false)).join('')||'Nog geen materialen geregistreerd.'}
+Geregistreerd gereedschap (${pTools.length})
+${pTools.map(t=>renderItemHTML(t,'tool',false)).join('')||'Nog geen gereedschap geregistreerd.'}
+`;
+}
+/* --- OPSLAAN & BEWERKEN --- */
+async function saveTeamMember(e){
+e.preventDefault();
+const f=new FormData(e.target);
+await put({id:id(),type:'team',category:f.get('category'),name:f.get('name').trim(),company:f.get('company').trim(),roleTitle:f.get('roleTitle').trim(),phone:f.get('phone').trim(),email:f.get('email').trim(),notes:f.get('notes'),by:current.name,at:new Date().toISOString()});
+show('team');
+}
+async function saveTeamEdit(e){
+e.preventDefault();
+const f=new FormData(e.target);
+const records=await all();
+const old=records.find(x=>x.id===f.get('id') && x.type==='team');
+if(!old) return;
+await put({...old,category:f.get('category'),name:f.get('name').trim(),company:f.get('company').trim(),roleTitle:f.get('roleTitle').trim(),phone:f.get('phone').trim(),email:f.get('email').trim(),notes:f.get('notes')});
+openTeamMember(old.id);
+}
+async function saveCustomer(e){
+e.preventDefault();
+const f=new FormData(e.target);
+await put({id:id(),type:'customer',name:f.get('name').trim(),contact:f.get('contact'),phone:f.get('phone'),email:f.get('email'),address:f.get('address'),notes:f.get('notes'),by:current.name,at:new Date().toISOString()});
+show('customers');
+}
+async function saveCustomerEdit(e){
+e.preventDefault();
+const f=new FormData(e.target);
+const records=await all();
+const old=records.find(x=>x.id===f.get('id') && x.type==='customer');
+if(!old) return;
+const newName=f.get('name').trim();
+await put({...old,name:newName,contact:f.get('contact'),phone:f.get('phone'),email:f.get('email'),address:f.get('address'),notes:f.get('notes')});
+for(const p of records.filter(x=>x.type==='project' && x.customer===old.name)){
+await put({...p,customer:newName});
+}
+openCustomer(old.id);
+}
+async function saveProject(e){
+e.preventDefault();
+const f=new FormData(e.target);
+await put({id:id(),type:'project',number:f.get('number').trim(),name:f.get('name').trim(),customer:f.get('customer'),address:f.get('address'),phone:f.get('phone'),work:f.get('work'),by:current.name,at:new Date().toISOString()});
+show('projects');
+}
+async function saveProjectEdit(e){
+e.preventDefault();
+const f=new FormData(e.target);
+const records=await all();
+const old=records.find(x=>x.id===f.get('id') && x.type==='project');
+if(!old) return;
+const newNumber=f.get('number').trim();
+await put({...old,number:newNumber,name:f.get('name').trim(),customer:f.get('customer'),address:f.get('address'),phone:f.get('phone'),work:f.get('work')});
+if(old.number!==newNumber){
+for(const item of records.filter(x=>x.project===old.number)){
+await put({...item,project:newNumber});
+}
+}
+openProject(old.id);
+}
+function compressImage(file, maxWidth=1200, quality=0.75){
+return new Promise((res,rej)=>{
+const reader=new FileReader();
+reader.onload=ev=>{
+const img=new Image();
+img.onload=()=>{
+const scale=Math.min(1, maxWidth/img.width);
+const canvas=document.createElement('canvas');
+canvas.width=img.widthscale; canvas.height=img.heightscale;
+canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+res({name:file.name,data:canvas.toDataURL('image/jpeg',quality)});
+};
+img.onerror=rej;
+img.src=ev.target.result;
+};
+reader.onerror=rej;
+reader.readAsDataURL(file);
+});
+}
+async function saveDaily(e){
+e.preventDefault();
+const f=new FormData(e.target);
+const files=[...e.target.photos.files];
+const photos=[];
+for(const x of files) photos.push(await compressImage(x));
+await put({id:id(),type:'daily',date:f.get('date'),project:f.get('project'),done:f.get('done'),notes:f.get('notes'),handover:f.get('handover'),photos,by:current.name,at:new Date().toISOString()});
+show('daily');
+}
+async function saveMaterial(e){
+e.preventDefault();
+const f=new FormData(e.target);
+await put({id:id(),type:'material',date:f.get('date'),project:f.get('project'),material:f.get('material'),quantity:f.get('quantity'),supplier:f.get('supplier'),purpose:f.get('purpose'),by:current.name,at:new Date().toISOString()});
+show('materials');
+}
+async function saveTool(e){
+e.preventDefault();
+const f=new FormData(e.target);
+await put({id:id(),type:'tool',date:f.get('date'),project:f.get('project'),tool:f.get('tool'),quantity:f.get('quantity'),notes:f.get('notes'),by:current.name,at:new Date().toISOString()});
+show('tools');
+}
+async function savePlan(e){
+e.preventDefault();
+const f=new FormData(e.target);
+await put({id:id(),type:'plan',date:f.get('date'),project:f.get('project'),team:f.get('team'),work:f.get('work'),notes:f.get('notes'),by:current.name,at:new Date().toISOString()});
+show('planning');
+}
+async function deleteRecord(recordId, returnView){
+if(!confirm('Weet je zeker dat je dit item wilt verwijderen?')) return;
+await del(recordId);
+if(returnView) show(returnView);
+}
+/* --- LIJSTEN RENDEREN --- */
+function renderItemHTML(x, type, allowDelete=true){
+const canDel=allowDelete && (isAdmin() || x.by===current.name);
+let body='';
+if(type==='daily'){
+body=`
+${esc(x.done)}
+${x.notes?<p class="muted" style="margin:4px 0"><b>Bijzonderheden:</b> ${esc(x.notes)}</p>:''}
+${x.handover?<div class="notice" style="margin:6px 0"><b>Overdracht collega's:</b> ${esc(x.handover)}</div>:''}
+${(x.photos&&x.photos.length)?<div class="photos">${x.photos.map(ph=>).join('')}</div>:''}
+; } else if(type==='material'){ body=
+\({esc(x.material)}</b> \){x.quantity?· ${esc(x.quantity)}:''} {x.supplier?`({esc(x.supplier)})`:''}
+${x.purpose?<p class="muted" style="margin:4px 0">${esc(x.purpose)}</p>:''}
+; } else if(type==='tool'){ body=
+\({esc(x.tool)}</b> \){x.quantity?· ${esc(x.quantity)}:''}
+${x.notes?<p class="muted" style="margin:4px 0">${esc(x.notes)}</p>:''}
+; } else if(type==='plan'){ body=
+${esc(x.work)}
+Team: \(esc(x.team)\){x.notes?· <b>Let op:</b> ${esc(x.notes)}:''}
+`;
+}
+return  <div class="item"> <div class="row"> <div><b>${esc(x.date)} · Project ${esc(x.project)}</b> <small class="muted">door ${esc(x.by)}</small></div> ${canDel?Verwijder:''} </div> ${body} </div>;
+}
+async function loadLists(){
+const a=await all();
+const cs=a.filter(x=>x.type==='customer').sort((x,y)=>x.name.localeCompare(y.name));
+const ps=a.filter(x=>x.type==='project').sort((x,y)=>y.number.localeCompare(x.number));
+const baseUsers=demoUsers.map(u=>({id:null,category:'Werknemer',name:u.name,company:'',roleTitle:u.functionTitle||'Medewerker',phone:u.phone||'',notes:'Standaard inlogaccount'}));
+const savedTeam=a.filter(x=>x.type==='team');
+const combinedTeam=[...baseUsers,...savedTeam].sort((x,y)=>x.name.localeCompare(y.name));
+const opts=ps.map(p=><option value="${esc(p.number)}">${esc(p.number)} – ${esc(p.name)}</option>).join('');
+['dailyProject','materialProject','toolProject','planProject'].forEach(elId=>{
+const el=document.getElementById(elId);
+if(el) el.innerHTML='Selecteer project...'+opts;
+});
+const pc=document.getElementById('projectCustomer');
+if(pc) pc.innerHTML='Geen klant geselecteerd'+cs.map(c=><option value="${esc(c.name)}">${esc(c.name)}</option>).join('');
+// Teamlijst (vaste demoUsers + zelf toegevoegde werknemers & inhuur)
+const tl=document.getElementById('teamList');
+if(tl){
+const q=(document.getElementById('teamSearch')?.value||'').toLowerCase();
+const filtered=combinedTeam.filter(m=>[m.name,m.company,m.roleTitle,m.phone,m.category].join(' ').toLowerCase().includes(q));
+tl.innerHTML=filtered.map(m=> <div class="item"> <div class="row"> <div> <b>${esc(m.name)}</b> ${m.company?(${esc(m.company)}):''} <span class="pill ${m.category==='Werknemer'?'':'info'}" style="margin-left:4px">${esc(m.category)}</span> <div class="muted" style="margin-top:3px">${esc(m.roleTitle||'Algemeen')} ${m.notes?· ${esc(m.notes)}:''}</div> </div> <div class="action-group"> ${contactButtons(m.phone,true)} ${(m.id && isAdmin())?Bewerk:''} </div> </div> </div> ).join('')||'Geen collega's of inhuurkrachten gevonden.';
+}
+// Snel bellen op startscherm
+const hQuick=document.getElementById('homeQuickCallList');
+if(hQuick){
+const callable=combinedTeam.filter(m=>m.phone && m.phone.trim()!=='').slice(0,5);
+hQuick.innerHTML=callable.map(m=><div class="item row"> <div> <b>${esc(m.name)}</b> <span class="pill ${m.category==='Werknemer'?'':'info'}">${esc(m.category)}</span> <div class="muted">${esc(m.roleTitle||m.company||'')}</div> </div> ${contactButtons(m.phone,false)} </div>).join('')||'Geen telefoonnummers beschikbaar.';
+}
+// Klantenlijst + zoekfilter
+const cl=document.getElementById('customerList');
+if(cl){
+const q=(document.getElementById('customerSearch')?.value||'').toLowerCase();
+const filtered=cs.filter(c=>[c.name,c.address,c.contact].join(' ').toLowerCase().includes(q));
+cl.innerHTML=filtered.map(c=><div class="card-btn"> <div class="row"> <div style="cursor:pointer;flex:1" onclick="openCustomer('${c.id}')"> <b>${esc(c.name)}</b> <div>${esc(c.address||'Geen adres')}</div> <small class="muted">${esc(c.contact||'Geen contactpersoon')} · Tik voor dossier →</small> </div> ${contactButtons(c.phone,false)} </div> </div>).join('')||'Geen klanten gevonden.';
+}
+// Projectenlijst + zoekfilter
+const pl=document.getElementById('projectList');
+if(pl){
+const q=(document.getElementById('projectSearch')?.value||'').toLowerCase();
+const filtered=ps.filter(p=>[p.number,p.name,p.customer,p.address].join(' ').toLowerCase().includes(q));
+pl.innerHTML=filtered.map(p=><div class="card-btn"> <div class="row"> <div style="cursor:pointer;flex:1" onclick="openProject('${p.id}')"> <b>${esc(p.number)} – ${esc(p.name)}</b> <div>${esc(p.customer||'Geen klant')} · ${esc(p.address||'Geen adres')}</div> <small class="muted">Tik voor projectdossier & rapporten →</small> </div> ${contactButtons(p.phone,false)} </div> </div>).join('')||'Geen projecten gevonden.';
+}
+// Standaard lijsten
+[['dailyList','daily'],['materialList','material'],['toolList','tool'],['planList','plan']].forEach(([elId,type])=>{
+const node=document.getElementById(elId);
+if(!node) return;
+const arr=a.filter(x=>x.type===type).sort((x,y)=>(y.date+y.at).localeCompare(x.date+x.at));
+node.innerHTML=arr.map(x=>renderItemHTML(x,type,true)).join('')||'Nog geen registraties.';
+});
+// Dashboard overzichten
+const hPlan=document.getElementById('homePlanList');
+if(hPlan){
+const todayPlans=a.filter(x=>x.type==='plan' && x.date===today());
+hPlan.innerHTML=todayPlans.map(x=>renderItemHTML(x,'plan',false)).join('')||'Geen planning voor vandaag ingevoerd.';
+}
+const hHandover=document.getElementById('homeHandoverList');
+if(hHandover){
+const handovers=a.filter(x=>x.type==='daily' && x.handover && x.handover.trim()!=='').sort((x,y)=>y.at.localeCompare(x.at)).slice(0,3);
+hHandover.innerHTML=handovers.map(x=>renderItemHTML(x,'daily',false)).join('')||'Geen recente overdrachtberichten.';
+}
+}
+/* --- BACK-UP EXPORT / IMPORT --- */
+async function exportData(){
+const records=await all();
+const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),records},null,2)],{type:'application/json'});
+const a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download=bedrijfsportaal-backup-${today()}.json;
+a.click();
+}
+function importData(e){
+const file=e.target.files[0];
+if(!file) return;
+const reader=new FileReader();
+reader.onload=async ev=>{
+try{
+const parsed=JSON.parse(ev.target.result);
+if(!Array.isArray(parsed.records)) throw new Error('Ongeldig formaat');
+if(!confirm(Wil je ${parsed.records.length} records inladen? Bestaande records met hetzelfde ID worden bijgewerkt.)) return;
+for(const rec of parsed.records) await put(rec);
+alert('Back-up succesvol hersteld!');
+show('home');
+}catch(err){
+alert('Fout bij inlezen van back-upbestand: '+err.message);
+}
+};
+reader.readAsText(file);
+}
+window.addEventListener('online',()=>document.querySelector('#status').textContent='Online');
+window.addEventListener('offline',()=>document.querySelector('#status').textContent='Offline');
+openDB().then(x=>db=x);
+if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
