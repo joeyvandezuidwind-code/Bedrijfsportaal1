@@ -1,0 +1,9 @@
+{
+  "name": "Bedrijfsportaal Bouw & Interieurbouw",
+  "short_name": "Bedrijfsportaal",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f5f7",
+  "theme_color": "#243747",
+  "icons": []
+}

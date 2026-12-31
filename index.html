@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#243747">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Bedrijfsportaal</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#17212b;background:#f3f5f7}
+*{box-sizing:border-box}body{margin:0}header{background:#243747;color:white;padding:18px 16px 14px;position:sticky;top:0;z-index:3}
+header h1{font-size:20px;margin:0}header small{opacity:.8}.wrap{max-width:900px;margin:auto;padding:14px}
+.panel{background:white;border:1px solid #e0e5e9;border-radius:14px;padding:15px;margin:12px 0;box-shadow:0 2px 8px #13202b0a}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:12px 0 6px}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+input,select,textarea,button{font:inherit;width:100%;border-radius:9px;padding:11px;border:1px solid #cbd4dc;background:white;color:#17212b}
+textarea{min-height:84px;resize:vertical}button{background:#243747;color:white;border:0;font-weight:650;margin-top:10px;cursor:pointer}
+button.secondary{background:#e8edf1;color:#243747}button.danger{background:#a83232}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
+.tile{padding:14px;background:#edf2f5;border-radius:12px;border:1px solid #dfe6eb;text-align:left;color:#17212b}
+.tile b{display:block;margin-bottom:4px}.muted{color:#66737e;font-size:13px}.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.hidden{display:none!important}.pill{display:inline-block;background:#e6f4eb;color:#17633a;border-radius:20px;padding:4px 9px;font-size:12px}
+.notice{padding:10px;border-radius:9px;background:#fff5d9;color:#654b00;font-size:13px}
+.item{border-top:1px solid #e7ebee;padding:10px 0}.item:first-child{border-top:0}
+nav{display:flex;gap:7px;overflow:auto;padding:8px 0}nav button{white-space:nowrap;width:auto;margin:0;padding:8px 12px}
+footer{padding:20px;text-align:center;color:#687681;font-size:12px}
+#login{max-width:430px;margin:8vh auto;padding:18px}
+small{font-size:12px}
+</style>
+</head>
+<body>
+<header><div class="row"><div><h1>Bedrijfsportaal</h1><small>Bouw & interieurbouw</small></div><div id="status" class="pill">Offline klaar</div></div></header>
+<div id="login" class="panel">
+<h2>Inloggen</h2>
+<p class="muted">Lokale demonstratieomgeving. De accounts hieronder zijn uitsluitend testaccounts.</p>
+<label>Gebruikersnaam</label><input id="username" autocomplete="username" value="beheerder">
+<label>Wachtwoord</label><input id="password" type="password" autocomplete="current-password" value="demo123">
+<button onclick="login()">Inloggen</button>
+<div class="notice" style="margin-top:12px">Test: beheerder / demo123 of werknemer1 / demo123</div>
+</div>
+<main id="app" class="wrap hidden">
+<div class="panel row"><div><b id="welcome"></b><div class="muted" id="role"></div></div><button class="secondary" style="width:auto;margin:0" onclick="logout()">Uitloggen</button></div>
+<nav id="nav"></nav>
+<section id="view"></section>
+<footer>Starterversie · gegevens worden lokaal op dit apparaat opgeslagen</footer>
+</main>
+<script>
+const DB='bedrijfsportaal_v1', STORE='records';
+let db, current=null, active='home';
+const demoUsers=[
+ {username:'beheerder',password:'demo123',name:'Demo Beheerder',role:'admin'},
+ {username:'beheerder2',password:'demo123',name:'Tweede Beheerder',role:'admin'},
+ {username:'werknemer1',password:'demo123',name:'Demo Werknemer',role:'employee'},
+ {username:'werknemer2',password:'demo123',name:'Tweede Werknemer',role:'employee'}
+];
+function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{let d=r.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function all(){return new Promise((res,rej)=>{let t=db.transaction(STORE,'readonly').objectStore(STORE).getAll();t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error)})}
+function put(v){return new Promise((res,rej)=>{let t=db.transaction(STORE,'readwrite').objectStore(STORE).put(v);t.onsuccess=()=>res();t.onerror=()=>rej(t.error)})}
+function del(id){return new Promise((res,rej)=>{let t=db.transaction(STORE,'readwrite').objectStore(STORE).delete(id);t.onsuccess=()=>res();t.onerror=()=>rej(t.error)})}
+const id=()=>crypto.randomUUID();
+const today=()=>new Date().toISOString().slice(0,10);
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function login(){let u=document.querySelector('#username').value,p=document.querySelector('#password').value;let found=demoUsers.find(x=>x.username===u&&x.password===p);if(!found){alert('Onjuiste inloggegevens');return}current=found;document.querySelector('#login').classList.add('hidden');document.querySelector('#app').classList.remove('hidden');document.querySelector('#welcome').textContent='Welkom, '+current.name;document.querySelector('#role').textContent=current.role==='admin'?'Beheerder':'Werknemer';renderNav();show('home')}
+function logout(){current=null;document.querySelector('#app').classList.add('hidden');document.querySelector('#login').classList.remove('hidden')}
+function renderNav(){let items=[['home','Overzicht'],['customers','Klanten'],['projects','Projecten'],['daily','Dagrapport'],['materials','Materiaal'],['tools','Gereedschap']];if(current.role==='admin')items.push(['planning','Planning'],['users','Gebruikers']);document.querySelector('#nav').innerHTML=items.map(([k,v])=>`<button class="secondary" onclick="show('${k}')">${v}</button>`).join('')}
+function show(k){active=k;let v=document.querySelector('#view');if(k==='home')v.innerHTML=home();if(k==='customers')v.innerHTML=customers();if(k==='projects')v.innerHTML=projects();if(k==='daily')v.innerHTML=daily();if(k==='materials')v.innerHTML=materials();if(k==='tools')v.innerHTML=tools();if(k==='planning')v.innerHTML=planning();if(k==='users')v.innerHTML=users();loadLists()}
+function home(){return `<div class="panel"><h2>Werkoverzicht</h2><div class="grid"><button class="tile" onclick="show('projects')"><b>Projecten</b><span class="muted">Projectinformatie bekijken</span></button><button class="tile" onclick="show('daily')"><b>Dagrapport</b><span class="muted">Bijzonderheden en foto's</span></button><button class="tile" onclick="show('materials')"><b>Materiaal</b><span class="muted">Inkoop en verbruik</span></button><button class="tile" onclick="show('tools')"><b>Gereedschap</b><span class="muted">Meegenomen registreren</span></button></div></div><div class="panel"><h2>Offline gebruik</h2><p class="muted">Ingevoerde gegevens worden lokaal bewaard. Synchronisatie tussen apparaten is in deze starter nog niet aangesloten.</p></div>`}
+function customers(){if(current.role!=='admin')return '<div class="panel">Klanten kunnen alleen door beheerders worden beheerd.</div>';return `<div class="panel"><h2>Klant toevoegen</h2><form onsubmit="saveCustomer(event)"><label>Naam / bedrijfsnaam</label><input name="name" required><label>Contactpersoon</label><input name="contact"><label>Telefoon</label><input name="phone" type="tel"><label>E-mail</label><input name="email" type="email"><label>Bezoekadres</label><input name="address"><label>Opmerkingen</label><textarea name="notes"></textarea><button>Opslaan</button></form></div><div class="panel"><h2>Klantenbestand</h2><div id="customerList"></div></div>`}
+function projects(){let admin=current.role==='admin';return `${admin?`<div class="panel"><h2>Project aanmaken</h2><form onsubmit="saveProject(event)"><label>Projectnummer</label><input name="number" required><label>Projectnaam</label><input name="name" required><label>Klant</label><select name="customer" id="projectCustomer"></select><label>Projectadres</label><input name="address"><label>Telefoon contactpersoon</label><input name="phone"><label>Werkzaamheden / opdracht</label><textarea name="work"></textarea><button>Project opslaan</button></form></div>`:''}<div class="panel"><h2>Projecten</h2><div id="projectList"></div></div>`}
+function daily(){return `<div class="panel"><h2>Dagrapport / bijzonderheden</h2><form onsubmit="saveDaily(event)"><label>Datum</label><input type="date" name="date" value="${today()}" required><label>Project</label><select name="project" id="dailyProject"></select><label>Wat is uitgevoerd?</label><textarea name="done"></textarea><label>Bijzonderheden / problemen</label><textarea name="notes"></textarea><label>Bericht voor collega's volgende werkdag</label><textarea name="handover"></textarea><label>Foto's toevoegen</label><input type="file" name="photos" accept="image/*" capture="environment" multiple><small class="muted">Foto's worden in deze lokale demo op het apparaat bewaard.</small><button>Dagrapport opslaan</button></form></div><div class="panel"><h2>Eerdere dagrapporten</h2><div id="dailyList"></div></div>`}
+function materials(){return `<div class="panel"><h2>Materiaalregistratie</h2><form onsubmit="saveMaterial(event)"><label>Datum</label><input type="date" name="date" value="${today()}" required><label>Project</label><select name="project" id="materialProject"></select><label>Materiaal</label><input name="material" required><label>Aantal / hoeveelheid</label><input name="quantity"><label>Leverancier / winkel</label><input name="supplier"><label>Waarvoor gebruikt?</label><textarea name="purpose"></textarea><button>Materiaal registreren</button></form></div><div class="panel"><h2>Materiaalregistraties</h2><div id="materialList"></div></div>`}
+function tools(){return `<div class="panel"><h2>Gereedschap meenemen</h2><form onsubmit="saveTool(event)"><label>Datum</label><input type="date" name="date" value="${today()}" required><label>Project</label><select name="project" id="toolProject"></select><label>Gereedschap</label><input name="tool" placeholder="Bijv. accuboormachine" required><label>Aantal / omschrijving</label><input name="quantity"><label>Opmerking</label><textarea name="notes"></textarea><button>Gereedschap registreren</button></form></div><div class="panel"><h2>Geregistreerd gereedschap</h2><div id="toolList"></div></div>`}
+function planning(){if(current.role!=='admin')return '';return `<div class="panel"><h2>Werkzaamheden plannen</h2><form onsubmit="savePlan(event)"><label>Datum</label><input type="date" name="date" value="${today()}" required><label>Project</label><select name="project" id="planProject"></select><label>Werknemers / team</label><input name="team" placeholder="Bijv. werknemer1, werknemer2"><label>Werkzaamheden</label><textarea name="work" required></textarea><label>Aandachtspunten</label><textarea name="notes"></textarea><button>Planning opslaan</button></form></div><div class="panel"><h2>Planning</h2><div id="planList"></div></div>`}
+function users(){return `<div class="panel"><h2>Gebruikersbeheer</h2><p class="notice">In deze demo zijn testaccounts vooraf ingesteld. Echte accountaanmaak en wachtwoordbeheer worden pas met de beveiligde serverbackend geactiveerd.</p><div>${demoUsers.map(u=>`<div class="item"><b>${esc(u.name)}</b> · ${esc(u.username)} <span class="pill">${u.role==='admin'?'Beheerder':'Werknemer'}</span></div>`).join('')}</div></div>`}
+async function saveCustomer(e){e.preventDefault();let f=new FormData(e.target);await put({id:id(),type:'customer',name:f.get('name'),contact:f.get('contact'),phone:f.get('phone'),email:f.get('email'),address:f.get('address'),notes:f.get('notes'),by:current.name,at:new Date().toISOString()});show('customers')}
+async function saveProject(e){e.preventDefault();let f=new FormData(e.target);await put({id:id(),type:'project',number:f.get('number'),name:f.get('name'),customer:f.get('customer'),address:f.get('address'),phone:f.get('phone'),work:f.get('work'),by:current.name,at:new Date().toISOString()});show('projects')}
+async function fileData(file){return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res({name:file.name,data:r.result});r.onerror=rej;r.readAsDataURL(file)})}
+async function saveDaily(e){e.preventDefault();let f=new FormData(e.target),files=[...e.target.photos.files];let photos=[];for(let x of files)photos.push(await fileData(x));await put({id:id(),type:'daily',date:f.get('date'),project:f.get('project'),done:f.get('done'),notes:f.get('notes'),handover:f.get('handover'),photos,by:current.name,at:new Date().toISOString()});show('daily')}
+async function saveMaterial(e){e.preventDefault();let f=new FormData(e.target);await put({id:id(),type:'material',date:f.get('date'),project:f.get('project'),material:f.get('material'),quantity:f.get('quantity'),supplier:f.get('supplier'),purpose:f.get('purpose'),by:current.name,at:new Date().toISOString()});show('materials')}
+async function saveTool(e){e.preventDefault();let f=new FormData(e.target);await put({id:id(),type:'tool',date:f.get('date'),project:f.get('project'),tool:f.get('tool'),quantity:f.get('quantity'),notes:f.get('notes'),by:current.name,at:new Date().toISOString()});show('tools')}
+async function savePlan(e){e.preventDefault();let f=new FormData(e.target);await put({id:id(),type:'plan',date:f.get('date'),project:f.get('project'),team:f.get('team'),work:f.get('work'),notes:f.get('notes'),by:current.name,at:new Date().toISOString()});show('planning')}
+async function loadLists(){let a=await all(),cs=a.filter(x=>x.type==='customer'),ps=a.filter(x=>x.type==='project');let opts=ps.map(p=>`<option value="${esc(p.number)}">${esc(p.number)} – ${esc(p.name)}</option>`).join('');['dailyProject','materialProject','toolProject','planProject'].forEach(x=>{let el=document.getElementById(x);if(el)el.innerHTML='<option value="">Selecteer project</option>'+opts});let pc=document.getElementById('projectCustomer');if(pc)pc.innerHTML='<option value="">Geen klant geselecteerd</option>'+cs.map(c=>`<option>${esc(c.name)}</option>`).join('');
+let cl=document.getElementById('customerList');if(cl)cl.innerHTML=cs.map(c=>`<div class="item"><b>${esc(c.name)}</b><div>${esc(c.address)} · ${esc(c.phone)}</div><small>${esc(c.contact)} · ${esc(c.email)}</small></div>`).join('')||'<p class="muted">Nog geen klanten.</p>';
+let pl=document.getElementById('projectList');if(pl)pl.innerHTML=ps.map(p=>`<div class="item"><b>${esc(p.number)} – ${esc(p.name)}</b><div>${esc(p.customer)} · ${esc(p.address)}</div><p>${esc(p.work)}</p></div>`).join('')||'<p class="muted">Nog geen projecten.</p>';
+[['dailyList','daily'],['materialList','material'],['toolList','tool'],['planList','plan']].forEach(([el,type])=>{let node=document.getElementById(el);if(!node)return;let arr=a.filter(x=>x.type===type).sort((x,y)=>y.at.localeCompare(x.at));node.innerHTML=arr.map(x=>{let body=type==='daily'?`<p>${esc(x.done)}</p><p>${esc(x.notes)}</p><p><b>Voor collega's:</b> ${esc(x.handover)}</p>${(x.photos||[]).map(ph=>`<img src="${ph.data}" alt="${esc(ph.name)}" style="max-width:110px;max-height:100px;border-radius:8px;margin:3px">`).join('')}`:type==='material'?`<p>${esc(x.material)} · ${esc(x.quantity)} · ${esc(x.supplier)}</p><p>${esc(x.purpose)}</p>`:type==='tool'?`<p>${esc(x.tool)} · ${esc(x.quantity)}</p><p>${esc(x.notes)}</p>`:`<p>${esc(x.work)}</p><p>${esc(x.team)} · ${esc(x.notes)}</p>`;return `<div class="item"><div class="row"><b>${esc(x.date)} · ${esc(x.project)}</b><small>${esc(x.by)}</small></div>${body}</div>`}).join('')||'<p class="muted">Nog geen registraties.</p>'})}
+window.addEventListener('online',()=>document.querySelector('#status').textContent='Online');window.addEventListener('offline',()=>document.querySelector('#status').textContent='Offline');
+openDB().then(x=>db=x);
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
