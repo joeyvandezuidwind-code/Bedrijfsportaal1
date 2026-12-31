@@ -72,6 +72,57 @@ function materials(){return `<div class="panel"><h2>Materiaalregistratie</h2><fo
 function tools(){return `<div class="panel"><h2>Gereedschap meenemen</h2><form onsubmit="saveTool(event)"><label>Datum</label><input type="date" name="date" value="${today()}" required><label>Project</label><select name="project" id="toolProject"></select><label>Gereedschap</label><input name="tool" placeholder="Bijv. accuboormachine" required><label>Aantal / omschrijving</label><input name="quantity"><label>Opmerking</label><textarea name="notes"></textarea><button>Gereedschap registreren</button></form></div><div class="panel"><h2>Geregistreerd gereedschap</h2><div id="toolList"></div></div>`}
 function planning(){if(current.role!=='admin')return '';return `<div class="panel"><h2>Werkzaamheden plannen</h2><form onsubmit="savePlan(event)"><label>Datum</label><input type="date" name="date" value="${today()}" required><label>Project</label><select name="project" id="planProject"></select><label>Werknemers / team</label><input name="team" placeholder="Bijv. werknemer1, werknemer2"><label>Werkzaamheden</label><textarea name="work" required></textarea><label>Aandachtspunten</label><textarea name="notes"></textarea><button>Planning opslaan</button></form></div><div class="panel"><h2>Planning</h2><div id="planList"></div></div>`}
 function users(){return `<div class="panel"><h2>Gebruikersbeheer</h2><p class="notice">In deze demo zijn testaccounts vooraf ingesteld. Echte accountaanmaak en wachtwoordbeheer worden pas met de beveiligde serverbackend geactiveerd.</p><div>${demoUsers.map(u=>`<div class="item"><b>${esc(u.name)}</b> · ${esc(u.username)} <span class="pill">${u.role==='admin'?'Beheerder':'Werknemer'}</span></div>`).join('')}</div></div>`}
+async function openCustomer(customerId){
+ const records=await all();
+ const c=records.find(x=>x.id===customerId&&x.type==='customer');
+ if(!c){alert('Klant niet gevonden');return}
+ const linked=records.filter(x=>x.type==='project'&&x.customer===c.name);
+ const box=document.getElementById('customerList');
+
+ box.innerHTML=`
+ <button class="secondary" onclick="show('customers')">← Terug naar klanten</button>
+ <div class="panel">
+  <h2>Klantdossier</h2>
+  <form onsubmit="saveCustomerEdit(event)">
+   <input type="hidden" name="id" value="${esc(c.id)}">
+   <label>Naam / bedrijfsnaam</label><input name="name" value="${esc(c.name)}" required>
+   <label>Contactpersoon</label><input name="contact" value="${esc(c.contact)}">
+   <label>Telefoon</label><input name="phone" type="tel" value="${esc(c.phone)}">
+   <label>E-mail</label><input name="email" type="email" value="${esc(c.email)}">
+   <label>Bezoekadres</label><input name="address" value="${esc(c.address)}">
+   <label>Opmerkingen</label><textarea name="notes">${esc(c.notes)}</textarea>
+   <button>Wijzigingen opslaan</button>
+  </form>
+  <button class="danger" onclick="deleteCustomer('${c.id}')">Klant verwijderen</button>
+ </div>
+ <div class="panel">
+  <h2>Gekoppelde projecten</h2>
+  ${linked.map(p=>`<div class="item"><b>${esc(p.number)} – ${esc(p.name)}</b><div>${esc(p.address)}</div><p>${esc(p.work)}</p></div>`).join('')||'<p class="muted">Nog geen gekoppelde projecten.</p>'}
+ </div>`;
+}
+
+async function saveCustomerEdit(e){
+ e.preventDefault();
+ const f=new FormData(e.target);
+ const records=await all();
+ const old=records.find(x=>x.id===f.get('id')&&x.type==='customer');
+ if(!old){alert('Klant niet gevonden');return}
+
+ const newName=f.get('name');
+ await put({...old,name:newName,contact:f.get('contact'),phone:f.get('phone'),email:f.get('email'),address:f.get('address'),notes:f.get('notes')});
+
+ for(const p of records.filter(x=>x.type==='project'&&x.customer===old.name)){
+  await put({...p,customer:newName});
+ }
+
+ show('customers');
+}
+
+async function deleteCustomer(customerId){
+ if(!confirm('Weet je zeker dat je deze klant wilt verwijderen?'))return;
+ await del(customerId);
+ show('customers');
+}
 async function saveCustomer(e){e.preventDefault();let f=new FormData(e.target);await put({id:id(),type:'customer',name:f.get('name'),contact:f.get('contact'),phone:f.get('phone'),email:f.get('email'),address:f.get('address'),notes:f.get('notes'),by:current.name,at:new Date().toISOString()});show('customers')}
 async function saveProject(e){e.preventDefault();let f=new FormData(e.target);await put({id:id(),type:'project',number:f.get('number'),name:f.get('name'),customer:f.get('customer'),address:f.get('address'),phone:f.get('phone'),work:f.get('work'),by:current.name,at:new Date().toISOString()});show('projects')}
 async function fileData(file){return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res({name:file.name,data:r.result});r.onerror=rej;r.readAsDataURL(file)})}
@@ -80,7 +131,7 @@ async function saveMaterial(e){e.preventDefault();let f=new FormData(e.target);a
 async function saveTool(e){e.preventDefault();let f=new FormData(e.target);await put({id:id(),type:'tool',date:f.get('date'),project:f.get('project'),tool:f.get('tool'),quantity:f.get('quantity'),notes:f.get('notes'),by:current.name,at:new Date().toISOString()});show('tools')}
 async function savePlan(e){e.preventDefault();let f=new FormData(e.target);await put({id:id(),type:'plan',date:f.get('date'),project:f.get('project'),team:f.get('team'),work:f.get('work'),notes:f.get('notes'),by:current.name,at:new Date().toISOString()});show('planning')}
 async function loadLists(){let a=await all(),cs=a.filter(x=>x.type==='customer'),ps=a.filter(x=>x.type==='project');let opts=ps.map(p=>`<option value="${esc(p.number)}">${esc(p.number)} – ${esc(p.name)}</option>`).join('');['dailyProject','materialProject','toolProject','planProject'].forEach(x=>{let el=document.getElementById(x);if(el)el.innerHTML='<option value="">Selecteer project</option>'+opts});let pc=document.getElementById('projectCustomer');if(pc)pc.innerHTML='<option value="">Geen klant geselecteerd</option>'+cs.map(c=>`<option>${esc(c.name)}</option>`).join('');
-let cl=document.getElementById('customerList');if(cl)cl.innerHTML=cs.map(c=>`<div class="item"><b>${esc(c.name)}</b><div>${esc(c.address)} · ${esc(c.phone)}</div><small>${esc(c.contact)} · ${esc(c.email)}</small></div>`).join('')||'<p class="muted">Nog geen klanten.</p>';
+let cl=document.getElementById('customerList');if(cl)cl.innerHTML=cs.map(c=>`<button class="secondary" style="text-align:left;margin:6px 0" onclick="openCustomer('${c.id}')"><b>${esc(c.name)}</b><div>${esc(c.address)} · ${esc(c.phone)}</div><small>${esc(c.contact)} · ${esc(c.email)}</small><div><small>Tik om klantdossier te openen →</small></div></button>`).join('')||'<p class="muted">Nog geen klanten.</p>';
 let pl=document.getElementById('projectList');if(pl)pl.innerHTML=ps.map(p=>`<div class="item"><b>${esc(p.number)} – ${esc(p.name)}</b><div>${esc(p.customer)} · ${esc(p.address)}</div><p>${esc(p.work)}</p></div>`).join('')||'<p class="muted">Nog geen projecten.</p>';
 [['dailyList','daily'],['materialList','material'],['toolList','tool'],['planList','plan']].forEach(([el,type])=>{let node=document.getElementById(el);if(!node)return;let arr=a.filter(x=>x.type===type).sort((x,y)=>y.at.localeCompare(x.at));node.innerHTML=arr.map(x=>{let body=type==='daily'?`<p>${esc(x.done)}</p><p>${esc(x.notes)}</p><p><b>Voor collega's:</b> ${esc(x.handover)}</p>${(x.photos||[]).map(ph=>`<img src="${ph.data}" alt="${esc(ph.name)}" style="max-width:110px;max-height:100px;border-radius:8px;margin:3px">`).join('')}`:type==='material'?`<p>${esc(x.material)} · ${esc(x.quantity)} · ${esc(x.supplier)}</p><p>${esc(x.purpose)}</p>`:type==='tool'?`<p>${esc(x.tool)} · ${esc(x.quantity)}</p><p>${esc(x.notes)}</p>`:`<p>${esc(x.work)}</p><p>${esc(x.team)} · ${esc(x.notes)}</p>`;return `<div class="item"><div class="row"><b>${esc(x.date)} · ${esc(x.project)}</b><small>${esc(x.by)}</small></div>${body}</div>`}).join('')||'<p class="muted">Nog geen registraties.</p>'})}
 window.addEventListener('online',()=>document.querySelector('#status').textContent='Online');window.addEventListener('offline',()=>document.querySelector('#status').textContent='Offline');
