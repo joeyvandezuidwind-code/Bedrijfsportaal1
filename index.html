@@ -97,7 +97,15 @@ async function openCustomer(customerId){
  </div>
  <div class="panel">
   <h2>Gekoppelde projecten</h2>
-  ${linked.map(p=>`<div class="item"><b>${esc(p.number)} – ${esc(p.name)}</b><div>${esc(p.address)}</div><p>${esc(p.work)}</p></div>`).join('')||'<p class="muted">Nog geen gekoppelde projecten.</p>'}
+  ${linked.map(p=>`
+ <div class="item">
+  <h3>${esc(p.number)} – ${esc(p.name)}</h3>
+  <div>${esc(p.address)}</div>
+  <p>${esc(p.work)}</p>
+  ${dailyReports(p.id)}
+  <button class="secondary" onclick="loadDailyReports('${p.id}')">Dagrapporten bekijken/verversen</button>
+ </div>
+`).join('')||'<p class="muted">Nog geen gekoppelde projecten.</p>'}
  </div>`;
 }
 
@@ -125,6 +133,62 @@ async function deleteCustomer(customerId){
 }
 async function saveCustomer(e){e.preventDefault();let f=new FormData(e.target);await put({id:id(),type:'customer',name:f.get('name'),contact:f.get('contact'),phone:f.get('phone'),email:f.get('email'),address:f.get('address'),notes:f.get('notes'),by:current.name,at:new Date().toISOString()});show('customers')}
 async function saveProject(e){e.preventDefault();let f=new FormData(e.target);await put({id:id(),type:'project',number:f.get('number'),name:f.get('name'),customer:f.get('customer'),address:f.get('address'),phone:f.get('phone'),work:f.get('work'),by:current.name,at:new Date().toISOString()});show('projects')}
+function dailyReports(projectId){
+ return `
+ <div class="panel">
+  <h2>Dagrapport toevoegen</h2>
+  <form onsubmit="saveDailyReport(event,'${projectId}')">
+   <label>Datum</label>
+   <input type="date" name="date" value="${new Date().toISOString().slice(0,10)}" required>
+   <label>Werknemer</label>
+   <input name="employee" placeholder="Naam werknemer" required>
+   <label>Uitgevoerde werkzaamheden</label>
+   <textarea name="work" placeholder="Wat is er vandaag gedaan?" required></textarea>
+   <label>Gebruikte materialen</label>
+   <textarea name="materials" placeholder="Welke materialen zijn gebruikt?"></textarea>
+   <label>Opmerkingen</label>
+   <textarea name="notes" placeholder="Bijzonderheden of aandachtspunten"></textarea>
+   <button>Dagrapport opslaan</button>
+  </form>
+ </div>
+ <div id="reports-${projectId}"></div>`;
+}
+
+async function saveDailyReport(e,projectId){
+ e.preventDefault();
+ const f=new FormData(e.target);
+ await put({
+  id:crypto.randomUUID(),
+  type:'dailyReport',
+  projectId,
+  date:f.get('date'),
+  employee:f.get('employee'),
+  work:f.get('work'),
+  materials:f.get('materials'),
+  notes:f.get('notes'),
+  at:Date.now()
+ });
+ alert('Dagrapport opgeslagen');
+ e.target.reset();
+ await loadDailyReports(projectId);
+}
+
+async function loadDailyReports(projectId){
+ const records=await all();
+ const reports=records
+  .filter(x=>x.type==='dailyReport'&&x.projectId===projectId)
+  .sort((a,b)=>b.date.localeCompare(a.date));
+ const box=document.getElementById('reports-'+projectId);
+ if(!box)return;
+ box.innerHTML=reports.map(r=>`
+  <div class="item">
+   <b>${esc(r.date)} – ${esc(r.employee)}</b>
+   <p>${esc(r.work)}</p>
+   <small>Materialen: ${esc(r.materials)}</small>
+   <p>${esc(r.notes)}</p>
+  </div>
+ `).join('')||'<p class="muted">Nog geen dagrapporten.</p>';
+}
 async function fileData(file){return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res({name:file.name,data:r.result});r.onerror=rej;r.readAsDataURL(file)})}
 async function saveDaily(e){e.preventDefault();let f=new FormData(e.target),files=[...e.target.photos.files];let photos=[];for(let x of files)photos.push(await fileData(x));await put({id:id(),type:'daily',date:f.get('date'),project:f.get('project'),done:f.get('done'),notes:f.get('notes'),handover:f.get('handover'),photos,by:current.name,at:new Date().toISOString()});show('daily')}
 async function saveMaterial(e){e.preventDefault();let f=new FormData(e.target);await put({id:id(),type:'material',date:f.get('date'),project:f.get('project'),material:f.get('material'),quantity:f.get('quantity'),supplier:f.get('supplier'),purpose:f.get('purpose'),by:current.name,at:new Date().toISOString()});show('materials')}
